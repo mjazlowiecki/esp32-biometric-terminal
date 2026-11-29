@@ -1,6 +1,7 @@
 #include "freertos/FreeRTOS.h" // IWYU pragma: keep
 
 #include "activities.h"
+#include "board_test.h"
 #include "ds3231.h"
 #include "encoder.h"
 #include "esp_err.h"
@@ -57,6 +58,10 @@ static void test_generate_events(int n)
 void app_main(void)
 {
     ESP_LOGI(TAG, "Firmware v3 start");
+#if CONFIG_TERMINAL_BOARD_TEST
+    board_test_run(); // nie wraca; normalna praca w ogóle nie startuje
+#endif
+
     ESP_ERROR_CHECK(nvs_flash_init());
     ESP_ERROR_CHECK(indicators_init());
     ESP_ERROR_CHECK(i2c_bus_init());

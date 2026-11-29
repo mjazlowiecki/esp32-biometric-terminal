@@ -13,8 +13,11 @@ static const char *TAG = "sdcard";
 #define SD_PIN_CLK  GPIO_NUM_18
 #define SD_PIN_CS   GPIO_NUM_5
 
-// Na plytce stykowej 20 MHz (domyslne) daje bledy CRC - sdmmc_check_scr
-#define SD_MAX_FREQ_KHZ 5000
+// Pomiar na PCB rev. 2 (29.11.2026): 16 MHz bez bledow (3 x 1 MB), 20 MHz - blad CRC
+// przy odczycie SCR]. Przyczyna: opoznienie toru
+// MISO (bufor na module + karta) 50-62,5 ns, f_max = 80 / (floor(t/12,5 ns) + 1) MHz
+// (ESP-IDF, SPI Master, Timing Considerations). 10 MHz = jeden prog ponizej granicy - zapas.
+#define SD_MAX_FREQ_KHZ 10000
 
 static sdmmc_card_t *s_card;
 

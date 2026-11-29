@@ -10,7 +10,7 @@
 static const char *TAG = "indicators";
 
 static const gpio_num_t led_pins[LED_COUNT] = {
-    [LED_RED]    = GPIO_NUM_12,
+    [LED_RED]    = GPIO_NUM_33, // rev. 2: przeniesiona z GPIO12 (MTDI, pin konfiguracyjny)
     [LED_GREEN]  = GPIO_NUM_13,
     [LED_YELLOW] = GPIO_NUM_4,
 };

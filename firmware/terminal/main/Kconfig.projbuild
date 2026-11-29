@@ -28,4 +28,10 @@ config TERMINAL_TEST_EVENTS
         TYLKO do testow synchronizacji. Przy starcie z pustym dziennikiem
         zapisuje N zdarzen uzytkownika testowego ID: 999 (START/STOP na przemian).
 
+config TERMINAL_BOARD_TEST
+    bool "Tryb testu plytki (moduly po kolei)"
+    default n
+    help
+        Zamiast normalnej pracy uruchamia test modulow plytki.
+        Brak modulu nie zatrzymuje testu.
 endmenu

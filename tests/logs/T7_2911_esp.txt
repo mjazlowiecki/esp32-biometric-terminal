@@ -1,0 +1,590 @@
+entry 0x40080638
+--- 0x40080638: call_start_cpu0 at C:/Espressif/frameworks/esp-idf-v5.5.1/components/bootloader/subproject/main/bootloader_start.c:25
+I (29) boot: ESP-IDF v5.5.1 2nd stage bootloader
+I (29) boot: compile time Nov  2 2026 18:53:18
+I (29) boot: Multicore bootloader
+I (31) boot: chip revision: v3.1
+I (33) boot.esp32: SPI Speed      : 40MHz
+I (37) boot.esp32: SPI Mode       : DIO
+I (41) boot.esp32: SPI Flash Size : 4MB
+I (44) boot: Enabling RNG early entropy source...
+I (49) boot: Partition Table:
+I (51) boot: ## Label            Usage          Type ST Offset   Length
+I (58) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (64) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (71) boot:  2 factory          factory app      00 00 00010000 00177000
+I (77) boot: End of partition table
+I (81) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=2814ch (164172) map
+I (144) esp_image: segment 1: paddr=00038174 vaddr=3ffb0000 size=04168h ( 16744) load
+I (151) esp_image: segment 2: paddr=0003c2e4 vaddr=40080000 size=03d34h ( 15668) load
+I (157) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=bdb48h (777032) map
+I (423) esp_image: segment 4: paddr=000fdb70 vaddr=40083d34 size=177e0h ( 96224) load
+I (460) esp_image: segment 5: paddr=00115358 vaddr=50000000 size=00020h (    32) load
+I (474) boot: Loaded app from partition at offset 0x10000
+I (474) boot: Disabling RNG early entropy source...
+I (484) cpu_start: Multicore app
+I (493) cpu_start: Pro cpu start user code
+I (493) cpu_start: cpu freq: 160000000 Hz
+I (493) app_init: Application information:
+I (493) app_init: Project name:     terminal
+I (497) app_init: App version:      smiw-sem6-74-g7848f4e
+I (502) app_init: Compile time:     Nov 29 2026 14:13:10
+I (507) app_init: ELF file SHA256:  d75afe7cb...
+I (511) app_init: ESP-IDF:          v5.5.1
+I (515) efuse_init: Min chip rev:     v0.0
+I (519) efuse_init: Max chip rev:     v3.99 
+I (523) efuse_init: Chip rev:         v3.1
+I (527) heap_init: Initializing. RAM available for dynamic allocation:
+I (533) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (538) heap_init: At 3FFBAF00 len 00025100 (148 KiB): DRAM
+I (543) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (549) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (554) heap_init: At 4009B514 len 00004AEC (18 KiB): IRAM
+I (561) spi_flash: detected chip: generic
+I (563) spi_flash: flash io: dio
+I (567) main_task: Started on CPU0
+I (577) main_task: Calling app_main()
+I (577) terminal: Firmware v3 start
+I (587) i2c_bus: Skan magistrali I2C...
+I (597) i2c_bus:   urzadzenie pod adresem 0x3C
+I (597) i2c_bus:   urzadzenie pod adresem 0x57
+I (607) i2c_bus:   urzadzenie pod adresem 0x68
+I (607) i2c_bus: Znaleziono: 3 urzadzen I2C
+I (607) timesync: Czas systemowy z RTC(niewiarygodny: OSF)
+E (627) vfs_fat_sdmmc: sdmmc_card_init failed (0x107).
+HINT: Please verify if there is an SD card inserted into the SD slot. Then, try rebooting the board.
+E (627) sdcard: sdcard_init(50): mount
+E (627) terminal: Brak karty SD - zdarzenia nie beda zapisywane!
+I (827) terminal: Czytnik OK, szablonow w pamieci: 6
+I (837) terminal: Pierwsze wolne miejsce w bazie: 6
+I (1227) wifi:wifi driver task: 3ffc3d14, prio:23, stack:6656, core=0
+I (1227) wifi:wifi firmware version: 14da9b7
+I (1227) wifi:wifi certification version: v7.0
+I (1227) wifi:config NVS flash: enabled
+I (1227) wifi:config nano formatting: disabled
+I (1237) wifi:Init data frame dynamic rx buffer num: 32
+I (1237) wifi:Init static rx mgmt buffer num: 5
+I (1247) wifi:Init management short buffer num: 32
+I (1247) wifi:Init dynamic tx buffer num: 32
+I (1247) wifi:Init static rx buffer size: 1600
+I (1257) wifi:Init static rx buffer num: 10
+I (1257) wifi:Init dynamic rx buffer num: 32
+I (1267) wifi_init: rx ba win: 6
+I (1267) wifi_init: accept mbox: 6
+I (1267) wifi_init: tcpip mbox: 32
+I (1277) wifi_init: udp mbox: 6
+I (1277) wifi_init: tcp mbox: 6
+I (1277) wifi_init: tcp tx win: 5760
+I (1277) wifi_init: tcp rx win: 5760
+I (1287) wifi_init: tcp mss: 1440
+I (1287) wifi_init: WiFi IRAM OP enabled
+I (1287) wifi_init: WiFi RX IRAM OP enabled
+I (1317) phy_init: phy_version 4861,b71b5ad,Aug  5 2025,11:16:06
+W (1317) phy_init: failed to load RF calibration data (0x1102), falling back to full calibration
+I (1397) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(2)
+I (1407) wifi:mode : sta (a4:f0:0f:5d:45:40)
+I (1407) wifi:enable tsf
+I (1417) mqtt: Terminal a4f00f5d4540, broker mqtt://172.20.10.2:1883
+I (1427) ui: stan 0 -> 0
+I (2287) wifi:new:<6,0>, old:<1,0>, ap:<255,255>, sta:<6,0>, prof:1, snd_ch_cfg:0x0
+I (2287) wifi:state: init -> auth (0xb0)
+I (2307) wifi:state: auth -> assoc (0x0)
+I (2307) wifi:state: assoc -> run (0x10)
+I (2367) wifi:connected with Robux_Generator, aid = 2, channel 6, BW20, bssid = 0a:0e:6f:37:2a:d6
+I (2367) wifi:security: WPA2-PSK, phy: bgn, rssi: -38
+I (2377) wifi:pm start, type: 1
+
+I (2377) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (2547) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (3907) esp_netif_handlers: sta ip: 172.20.10.12, mask: 255.255.255.240, gw: 172.20.10.1
+I (3907) net: Polaczono, IP: 172.20.10.12
+I (5837) wifi:<ba-add>idx:0 (ifx:0, 0a:0e:6f:37:2a:d6), tid:0, ssn:2, winSize:64
+I (6027) timesync: SNTP: czas zsynchronizowany, zapisano do RTC
+I (16497) mqtt: Polaczono z brokerem
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:6380
+ho 0 tail 12 room 4
+load:0x40078000,len:15916
+load:0x40080400,len:3860
+--- 0x40080400: _invalid_pc_placeholder at C:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/xtensa_vectors.S:2235
+entry 0x40080638
+--- 0x40080638: call_start_cpu0 at C:/Espressif/frameworks/esp-idf-v5.5.1/components/bootloader/subproject/main/bootloader_start.c:25
+I (29) boot: ESP-IDF v5.5.1 2nd stage bootloader
+I (29) boot: compile time Nov  2 2026 18:53:18
+I (29) boot: Multicore bootloader
+I (31) boot: chip revision: v3.1
+I (33) boot.esp32: SPI Speed      : 40MHz
+I (37) boot.esp32: SPI Mode       : DIO
+I (41) boot.esp32: SPI Flash Size : 4MB
+I (44) boot: Enabling RNG early entropy source...
+I (49) boot: Partition Table:
+I (51) boot: ## Label            Usage          Type ST Offset   Length
+I (58) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (64) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (71) boot:  2 factory          factory app      00 00 00010000 00177000
+I (77) boot: End of partition table
+I (81) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=2814ch (164172) map
+I (144) esp_image: segment 1: paddr=00038174 vaddr=3ffb0000 size=04168h ( 16744) load
+I (151) esp_image: segment 2: paddr=0003c2e4 vaddr=40080000 size=03d34h ( 15668) load
+I (157) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=bdb48h (777032) map
+I (423) esp_image: segment 4: paddr=000fdb70 vaddr=40083d34 size=177e0h ( 96224) load
+I (460) esp_image: segment 5: paddr=00115358 vaddr=50000000 size=00020h (    32) load
+I (474) boot: Loaded app from partition at offset 0x10000
+I (474) boot: Disabling RNG early entropy source...
+I (484) cpu_start: Multicore app
+I (493) cpu_start: Pro cpu start user code
+I (493) cpu_start: cpu freq: 160000000 Hz
+I (493) app_init: Application information:
+I (493) app_init: Project name:     terminal
+I (497) app_init: App version:      smiw-sem6-74-g7848f4e
+I (502) app_init: Compile time:     Nov 29 2026 14:13:10
+I (507) app_init: ELF file SHA256:  d75afe7cb...
+I (511) app_init: ESP-IDF:          v5.5.1
+I (515) efuse_init: Min chip rev:     v0.0
+I (519) efuse_init: Max chip rev:     v3.99 
+I (523) efuse_init: Chip rev:         v3.1
+I (527) heap_init: Initializing. RAM available for dynamic allocation:
+I (533) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (538) heap_init: At 3FFBAF00 len 00025100 (148 KiB): DRAM
+I (543) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (549) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (554) heap_init: At 4009B514 len 00004AEC (18 KiB): IRAM
+I (561) spi_flash: detected chip: generic
+I (563) spi_flash: flash io: dio
+I (567) main_task: Started on CPU0
+I (577) main_task: Calling app_main()
+I (577) terminal: Firmware v3 start
+I (597) i2c_bus: Skan magistrali I2C...
+I (607) i2c_bus:   urzadzenie pod adresem 0x3C
+I (617) i2c_bus:   urzadzenie pod adresem 0x57
+I (617) i2c_bus:   urzadzenie pod adresem 0x68
+I (617) i2c_bus: Znaleziono: 3 urzadzen I2C
+I (627) timesync: Czas systemowy z RTC
+I (667) sdspi_transaction: cmd=5, R1 response: command not supported
+Name: 00000
+Type: SDHC
+Speed: 10.00 MHz (limit: 10.00 MHz)
+Size: 60950MB
+CSD: ver=2, sector_size=512, capacity=124825600 read_bl_len=9
+SSR: bus_width=1
+I (687) event_store: Dziennik: 0 rekordow, next_seq=1, acked_seq=0, do wyslania: 0
+I (697) sessions: Trwajacych sesji: 0
+W (697) terminal: TEST: generuje 100 zdarzen uzytkownika 999
+I (717) sessions: START #1: ID 999, akt 1
+I (727) sessions: STOP  #2: ID 999, akt 1
+I (737) sessions: START #3: ID 999, akt 2
+I (747) sessions: STOP  #4: ID 999, akt 2
+I (757) sessions: START #5: ID 999, akt 3
+I (767) sessions: STOP  #6: ID 999, akt 3
+I (777) sessions: START #7: ID 999, akt 4
+I (787) sessions: STOP  #8: ID 999, akt 4
+I (797) sessions: START #9: ID 999, akt 1
+I (807) sessions: STOP  #10: ID 999, akt 1
+I (817) sessions: START #11: ID 999, akt 2
+I (827) sessions: STOP  #12: ID 999, akt 2
+I (837) sessions: START #13: ID 999, akt 3
+I (847) sessions: STOP  #14: ID 999, akt 3
+I (857) sessions: START #15: ID 999, akt 4
+I (867) sessions: STOP  #16: ID 999, akt 4
+I (877) sessions: START #17: ID 999, akt 1
+I (887) sessions: STOP  #18: ID 999, akt 1
+I (897) sessions: START #19: ID 999, akt 2
+I (907) sessions: STOP  #20: ID 999, akt 2
+I (917) sessions: START #21: ID 999, akt 3
+I (927) sessions: STOP  #22: ID 999, akt 3
+I (937) sessions: START #23: ID 999, akt 4
+I (947) sessions: STOP  #24: ID 999, akt 4
+I (957) sessions: START #25: ID 999, akt 1
+I (967) sessions: STOP  #26: ID 999, akt 1
+I (977) sessions: START #27: ID 999, akt 2
+I (987) sessions: STOP  #28: ID 999, akt 2
+I (997) sessions: START #29: ID 999, akt 3
+I (1007) sessions: STOP  #30: ID 999, akt 3
+I (1017) sessions: START #31: ID 999, akt 4
+I (1027) sessions: STOP  #32: ID 999, akt 4
+I (1037) sessions: START #33: ID 999, akt 1
+I (1047) sessions: STOP  #34: ID 999, akt 1
+I (1057) sessions: START #35: ID 999, akt 2
+I (1067) sessions: STOP  #36: ID 999, akt 2
+I (1077) sessions: START #37: ID 999, akt 3
+I (1087) sessions: STOP  #38: ID 999, akt 3
+I (1097) sessions: START #39: ID 999, akt 4
+I (1107) sessions: STOP  #40: ID 999, akt 4
+I (1117) sessions: START #41: ID 999, akt 1
+I (1127) sessions: STOP  #42: ID 999, akt 1
+I (1137) sessions: START #43: ID 999, akt 2
+I (1147) sessions: STOP  #44: ID 999, akt 2
+I (1157) sessions: START #45: ID 999, akt 3
+I (1167) sessions: STOP  #46: ID 999, akt 3
+I (1177) sessions: START #47: ID 999, akt 4
+I (1187) sessions: STOP  #48: ID 999, akt 4
+I (1197) sessions: START #49: ID 999, akt 1
+I (1207) sessions: STOP  #50: ID 999, akt 1
+I (1217) sessions: START #51: ID 999, akt 2
+I (1227) sessions: STOP  #52: ID 999, akt 2
+I (1247) sessions: START #53: ID 999, akt 3
+I (1257) sessions: STOP  #54: ID 999, akt 3
+I (1267) sessions: START #55: ID 999, akt 4
+I (1277) sessions: STOP  #56: ID 999, akt 4
+I (1287) sessions: START #57: ID 999, akt 1
+I (1297) sessions: STOP  #58: ID 999, akt 1
+I (1307) sessions: START #59: ID 999, akt 2
+I (1317) sessions: STOP  #60: ID 999, akt 2
+I (1327) sessions: START #61: ID 999, akt 3
+I (1337) sessions: STOP  #62: ID 999, akt 3
+I (1347) sessions: START #63: ID 999, akt 4
+I (1357) sessions: STOP  #64: ID 999, akt 4
+I (1367) sessions: START #65: ID 999, akt 1
+I (1377) sessions: STOP  #66: ID 999, akt 1
+I (1387) sessions: START #67: ID 999, akt 2
+I (1397) sessions: STOP  #68: ID 999, akt 2
+I (1407) sessions: START #69: ID 999, akt 3
+I (1417) sessions: STOP  #70: ID 999, akt 3
+I (1427) sessions: START #71: ID 999, akt 4
+I (1437) sessions: STOP  #72: ID 999, akt 4
+I (1447) sessions: START #73: ID 999, akt 1
+I (1457) sessions: STOP  #74: ID 999, akt 1
+I (1467) sessions: START #75: ID 999, akt 2
+I (1477) sessions: STOP  #76: ID 999, akt 2
+I (1487) sessions: START #77: ID 999, akt 3
+I (1497) sessions: STOP  #78: ID 999, akt 3
+I (1507) sessions: START #79: ID 999, akt 4
+I (1517) sessions: STOP  #80: ID 999, akt 4
+I (1527) sessions: START #81: ID 999, akt 1
+I (1537) sessions: STOP  #82: ID 999, akt 1
+I (1547) sessions: START #83: ID 999, akt 2
+I (1557) sessions: STOP  #84: ID 999, akt 2
+I (1567) sessions: START #85: ID 999, akt 3
+I (1577) sessions: STOP  #86: ID 999, akt 3
+I (1587) sessions: START #87: ID 999, akt 4
+I (1597) sessions: STOP  #88: ID 999, akt 4
+I (1607) sessions: START #89: ID 999, akt 1
+I (1617) sessions: STOP  #90: ID 999, akt 1
+I (1627) sessions: START #91: ID 999, akt 2
+I (1637) sessions: STOP  #92: ID 999, akt 2
+I (1647) sessions: START #93: ID 999, akt 3
+I (1657) sessions: STOP  #94: ID 999, akt 3
+I (1667) sessions: START #95: ID 999, akt 4
+I (1677) sessions: STOP  #96: ID 999, akt 4
+I (1687) sessions: START #97: ID 999, akt 1
+I (1697) sessions: STOP  #98: ID 999, akt 1
+I (1707) sessions: START #99: ID 999, akt 2
+I (1717) sessions: STOP  #100: ID 999, akt 2
+W (1717) terminal: TEST: 100 zdarzen zapisanych w 1012 ms
+I (1917) terminal: Czytnik OK, szablonow w pamieci: 6
+I (1937) terminal: Pierwsze wolne miejsce w bazie: 6
+I (2317) wifi:wifi driver task: 3ffca824, prio:23, stack:6656, core=0
+I (2327) wifi:wifi firmware version: 14da9b7
+I (2327) wifi:wifi certification version: v7.0
+I (2327) wifi:config NVS flash: enabled
+I (2327) wifi:config nano formatting: disabled
+I (2337) wifi:Init data frame dynamic rx buffer num: 32
+I (2337) wifi:Init static rx mgmt buffer num: 5
+I (2337) wifi:Init management short buffer num: 32
+I (2347) wifi:Init dynamic tx buffer num: 32
+I (2347) wifi:Init static rx buffer size: 1600
+I (2357) wifi:Init static rx buffer num: 10
+I (2357) wifi:Init dynamic rx buffer num: 32
+I (2367) wifi_init: rx ba win: 6
+I (2367) wifi_init: accept mbox: 6
+I (2367) wifi_init: tcpip mbox: 32
+I (2367) wifi_init: udp mbox: 6
+I (2377) wifi_init: tcp mbox: 6
+I (2377) wifi_init: tcp tx win: 5760
+I (2377) wifi_init: tcp rx win: 5760
+I (2387) wifi_init: tcp mss: 1440
+I (2387) wifi_init: WiFi IRAM OP enabled
+I (2387) wifi_init: WiFi RX IRAM OP enabled
+I (2397) phy_init: phy_version 4861,b71b5ad,Aug  5 2025,11:16:06
+I (2487) wifi:mode : sta (a4:f0:0f:5d:45:40)
+I (2487) wifi:enable tsf
+I (2497) mqtt: Terminal a4f00f5d4540, broker mqtt://172.20.10.2:1883
+I (2507) wifi:new:<6,0>, old:<1,0>, ap:<255,255>, sta:<6,0>, prof:1, snd_ch_cfg:0x0
+I (2507) wifi:state: init -> auth (0xb0)
+I (2507) ui: stan 0 -> 0
+I (2517) wifi:state: auth -> assoc (0x0)
+I (2527) wifi:state: assoc -> run (0x10)
+I (2597) wifi:connected with Robux_Generator, aid = 2, channel 6, BW20, bssid = 0a:0e:6f:37:2a:d6
+I (2597) wifi:security: WPA2-PSK, phy: bgn, rssi: -36
+I (2597) wifi:pm start, type: 1
+
+I (2597) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (2787) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (3647) esp_netif_handlers: sta ip: 172.20.10.12, mask: 255.255.255.240, gw: 172.20.10.1
+I (3647) net: Polaczono, IP: 172.20.10.12
+I (6307) wifi:<ba-add>idx:0 (ifx:0, 0a:0e:6f:37:2a:d6), tid:0, ssn:2, winSize:64
+I (6667) timesync: SNTP: czas zsynchronizowany, zapisano do RTC
+I (18347) mqtt: Polaczono z brokerem
+I (18557) sync: Wyslano #1
+I (18797) sync: ACK #1
+I (18807) sync: Wyslano #2
+I (19097) sync: ACK #2
+I (19107) sync: Wyslano #3
+I (19307) sync: ACK #3
+I (19317) sync: Wyslano #4
+I (19557) sync: ACK #4
+I (19567) sync: Wyslano #5
+I (19807) sync: ACK #5
+I (19817) sync: Wyslano #6
+I (20097) sync: ACK #6
+I (20107) sync: Wyslano #7
+I (20307) sync: ACK #7
+I (20317) sync: Wyslano #8
+I (20557) sync: ACK #8
+I (20567) sync: Wyslano #9
+I (20807) sync: ACK #9
+I (20817) sync: Wyslano #10
+I (21307) sync: ACK #10
+I (21317) sync: Wyslano #11
+I (21557) sync: ACK #11
+I (21567) sync: Wyslano #12
+I (22097) sync: ACK #12
+I (22107) sync: Wyslano #13
+I (22307) sync: ACK #13
+I (22317) sync: Wyslano #14
+I (22557) sync: ACK #14
+I (22567) sync: Wyslano #15
+���������������������������������������������������������������� (23097) sync: ACK #15
+I (23107) sync: Wyslano #16
+I (23307) sync: ACK #16
+I (23317) sync: Wyslano #17
+I (23557) sync: ACK #17
+I (23567) sync: Wyslano #18
+I (23807) sync: ACK #18
+I (23817) sync: Wyslano #19
+I (24097) sync: ACK #19
+I (24107) sync: Wyslano #20
+I (24307) sync: ACK #20
+I (24317) sync: Wyslano #21
+I (24817) sync: ACK #21
+I (24817) sync: Wyslano #22
+I (25307) sync: ACK #22
+I (25317) sync: Wyslano #23
+I (25557) sync: ACK #23
+I (25567) sync: Wyslano #24
+I (25807) sync: ACK #24
+I (25817) sync: Wyslano #25
+I (26097) sync: ACK #25
+I (26107) sync: Wyslano #26
+I (26307) sync: ACK #26
+I (26317) sync: Wyslano #27
+I (26807) sync: ACK #27
+I (26817) sync: Wyslano #28
+I (27097) sync: ACK #28
+I (27107) sync: Wyslano #29
+I (27307) sync: ACK #29
+I (27317) sync: Wyslano #30
+I (27557) sync: ACK #30
+I (27567) sync: Wyslano #31
+I (27807) sync: ACK #31
+I (27817) sync: Wyslano #32
+I (28307) sync: ACK #32
+I (28317) sync: Wyslano #33
+I (28557) sync: ACK #33
+I (28567) sync: Wyslano #34
+I (28807) sync: ACK #34
+I (28817) sync: Wyslano #35
+I (29097) sync: ACK #35
+I (29107) sync: Wyslano #36
+I (29557) sync: ACK #36
+I (29567) sync: Wyslano #37
+I (30107) sync: ACK #37
+I (30117) sync: Wyslano #38
+I (30557) sync: ACK #38
+I (30567) sync: Wyslano #39
+I (30807) sync: ACK #39
+I (30817) sync: Wyslano #40
+I (31097) sync: ACK #40
+I (31107) sync: Wyslano #41
+I (32097) sync: ACK #41
+I (32107) sync: Wyslano #42
+I (32307) sync: ACK #42
+I (32317) sync: Wyslano #43
+I (32807) sync: ACK #43
+I (32817) sync: Wyslano #44
+I (33097) sync: ACK #44
+I (33107) sync: Wyslano #45
+I (33307) sync: ACK #45
+I (33317) sync: Wyslano #46
+I (33557) sync: ACK #46
+I (33567) sync: Wyslano #47
+I (33817) sync: ACK #47
+I (33827) sync: Wyslano #48
+I (34097) sync: ACK #48
+I (34107) sync: Wyslano #49
+I (34307) sync: ACK #49
+I (34317) sync: Wyslano #50
+I (34557) sync: ACK #50
+I (34567) sync: Wyslano #51
+I (35557) sync: ACK #51
+I (35567) sync: Wyslano #52
+I (35807) sync: ACK #52
+I (35817) sync: Wyslano #53
+I (36097) sync: ACK #53
+I (36107) sync: Wyslano #54
+I (36307) sync: ACK #54
+I (36317) sync: Wyslano #55
+I (36557) sync: ACK #55
+I (36567) sync: Wyslano #56
+I (36807) sync: ACK #56
+I (36817) sync: Wyslano #57
+I (37307) sync: ACK #57
+I (37317) sync: Wyslano #58
+I (37557) sync: ACK #58
+I (37567) sync: Wyslano #59
+I (37807) sync: ACK #59
+I (37817) sync: Wyslano #60
+I (38097) sync: ACK #60
+I (38107) sync: Wyslano #61
+I (38307) sync: ACK #61
+I (38317) sync: Wyslano #62
+I (38557) sync: ACK #62
+I (38567) sync: Wyslano #63
+I (38807) sync: ACK #63
+I (38817) sync: Wyslano #64
+I (39097) sync: ACK #64
+I (39107) sync: Wyslano #65
+I (39557) sync: ACK #65
+I (39567) sync: Wyslano #66
+I (39807) sync: ACK #66
+I (39817) sync: Wyslano #67
+I (40097) sync: ACK #67
+I (40107) sync: Wyslano #68
+I (40307) sync: ACK #68
+I (40317) sync: Wyslano #69
+I (40557) sync: ACK #69
+I (40567) sync: Wyslano #70
+I (40807) sync: ACK #70
+I (40817) sync: Wyslano #71
+I (41097) sync: ACK #71
+I (41107) sync: Wyslano #72
+I (41307) sync: ACK #72
+I (41317) sync: Wyslano #73
+I (41557) sync: ACK #73
+I (41567) sync: Wyslano #74
+I (41817) sync: ACK #74
+I (41817) sync: Wyslano #75
+I (42097) sync: ACK #75
+I (42107) sync: Wyslano #76
+I (42307) sync: ACK #76
+I (42317) sync: Wyslano #77
+I (42557) sync: ACK #77
+I (42567) sync: Wyslano #78
+I (42807) sync: ACK #78
+I (42817) sync: Wyslano #79
+I (43307) sync: ACK #79
+I (43317) sync: Wyslano #80
+I (43557) sync: ACK #80
+I (43567) sync: Wyslano #81
+I (44097) sync: ACK #81
+I (44107) sync: Wyslano #82
+I (44307) sync: ACK #82
+I (44317) sync: Wyslano #83
+I (44557) sync: ACK #83
+I (44567) sync: Wyslano #84
+I (44807) sync: ACK #84
+I (44817) sync: Wyslano #85
+I (45107) sync: ACK #85
+I (45117) sync: Wyslano #86
+I (45307) sync: ACK #86
+I (45317) sync: Wyslano #87
+I (45557) sync: ACK #87
+I (45567) sync: Wyslano #88
+I (46097) sync: ACK #88
+I (46107) sync: Wyslano #89
+I (46557) sync: ACK #89
+I (46567) sync: Wyslano #90
+I (46807) sync: ACK #90
+I (46817) sync: Wyslano #91
+I (47307) sync: ACK #91
+I (47317) sync: Wyslano #92
+I (47557) sync: ACK #92
+I (47567) sync: Wyslano #93
+I (47807) sync: ACK #93
+I (47817) sync: Wyslano #94
+I (48097) sync: ACK #94
+I (48107) sync: Wyslano #95
+I (49097) sync: ACK #95
+I (49107) sync: Wyslano #96
+I (49307) sync: ACK #96
+I (49317) sync: Wyslano #97
+I (49807) sync: ACK #97
+I (49817) sync: Wyslano #98
+I (50097) sync: ACK #98
+I (50107) sync: Wyslano #99
+I (50307) sync: ACK #99
+I (50317) sync: Wyslano #100
+I (50807) sync: ACK #100
+���������������������������������������������������������������� (66257) ui: Rozpoznano ID 1 (wynik 108)
+I (66257) ui: stan 0 -> 1
+I (73437) sessions: START #101: ID 1, akt 2
+I (73447) ui: stan 1 -> 2
+I (73587) sync: Wyslano #101
+I (73807) sync: ACK #101
+I (75547) ui: stan 2 -> 0
+I (79127) ui: stan 0 -> 2
+I (81167) ui: stan 2 -> 0
+I (82967) ui: Rozpoznano ID 2 (wynik 107)
+I (82967) ui: stan 0 -> 1
+I (85637) sessions: START #102: ID 2, akt 1
+I (85637) ui: stan 1 -> 2
+I (85797) sync: Wyslano #102
+I (86267) sync: ACK #102
+I (87757) ui: stan 2 -> 0
+I (90447) ui: stan 0 -> 2
+I (92487) ui: stan 2 -> 0
+I (96077) ui: stan 0 -> 2
+I (98117) ui: stan 2 -> 0
+���������������������������������������������������������������� (103497) ui: stan 0 -> 2
+I (105537) ui: stan 2 -> 0
+I (112187) ui: stan 0 -> 2
+I (114217) ui: stan 2 -> 0
+I (115947) ui: stan 0 -> 2
+I (117977) ui: stan 2 -> 0
+I (119337) ui: stan 0 -> 2
+I (121377) ui: stan 2 -> 0
+I (122457) ui: stan 0 -> 2
+I (124507) ui: stan 2 -> 0
+I (126067) ui: stan 0 -> 2
+I (128107) ui: stan 2 -> 0
+���������������������������������������������������������������� (129537) ui: stan 0 -> 2
+I (131577) ui: stan 2 -> 0
+I (132997) ui: Rozpoznano ID 0 (wynik 170)
+I (132997) ui: stan 0 -> 1
+I (136537) sessions: START #103: ID 0, akt 1
+I (136537) ui: stan 1 -> 2
+I (136587) sync: Wyslano #103
+I (136807) sync: ACK #103
+I (138547) ui: stan 2 -> 0
+I (142577) ui: stan 0 -> 2
+���������������������������������������������������������������� (144617) ui: stan 2 -> 0
+I (145897) ui: Rozpoznano ID 2 (wynik 78)
+I (145897) ui: stan 0 -> 3
+I (149687) ui: stan 3 -> 4
+���������������������������������������������������������������� (154157) sessions: STOP  #104: ID 2, akt 1
+I (154157) ui: stan 4 -> 2
+I (154227) sync: Wyslano #104
+I (154447) sync: ACK #104
+I (156187) ui: stan 2 -> 0
+I (158217) ui: Rozpoznano ID 3 (wynik 63)
+I (158227) ui: stan 0 -> 1
+I (160347) sessions: START #105: ID 3, akt 1
+I (160347) ui: stan 1 -> 2
+I (160557) sync: Wyslano #105
+I (160777) sync: ACK #105
+I (162517) ui: stan 2 -> 0
+I (164037) ui: Rozpoznano ID 4 (wynik 127)
+I (164037) ui: stan 0 -> 1
+I (165737) sessions: START #106: ID 4, akt 1
+I (165737) ui: stan 1 -> 2
+I (165877) sync: Wyslano #106
+I (166097) sync: ACK #106
+I (167837) ui: stan 2 -> 0
+
+Done
+PS C:\Users\LENOVO\Desktop\SMiW sem. 6\Oprogramowanie\SMiW_Uniwersalny_Terminal_IoT\firmware\terminal>

@@ -13,9 +13,16 @@ menu "Terminal - siec"
             Haslo sieci. Trafia do sdkconfig, ktory jest poza repo.
     config TERMINAL_MQTT_URI
         string "Adres brokera MQTT"
-        default "mqtt://192.168.0.10:1883"
+        default "mqtt://terminal-srv.local:1883"
         help
-            Adres brokera, np. mqtt://172.20.10.2:1883 (w sieci test. komputer PC).
+            Adres brokera. Docelowo Raspberry Pi po nazwie mDNS: mqtt://terminal-srv.local:1883
+            (lwIP rozwiazuje nazwy .local - CONFIG_LWIP_DNS_SUPPORT_MDNS_QUERIES).
+    config TERMINAL_MQTT_PASSWORD
+        string "Haslo MQTT terminala"
+        default ""
+        help
+            Haslo konta MQTT terminala. Login = identyfikator urzadzenia (MAC bez dwukropkow).
+            Trafia do sdkconfig, ktory jest poza repo.
 endmenu
 
 menu "Terminal - testy"

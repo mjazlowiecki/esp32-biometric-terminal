@@ -117,13 +117,15 @@ esp_err_t mqtt_link_init(void)
     ESP_RETURN_ON_FALSE(s_ack_queue != NULL, ESP_ERR_NO_MEM, TAG, "kolejka ACK");
 
     const esp_mqtt_client_config_t cfg = {
-        .broker.address.uri       = CONFIG_TERMINAL_MQTT_URI,
-        .credentials.client_id    = s_dev_id, // 1 klient staly identyfikator
-        .session.keepalive        = MQTT_KEEPALIVE_S,
-        .session.last_will.topic  = s_topic_status,
-        .session.last_will.msg    = "offline",
-        .session.last_will.qos    = 1,
-        .session.last_will.retain = 1,
+        .broker.address.uri                  = CONFIG_TERMINAL_MQTT_URI,
+        .credentials.client_id               = s_dev_id, // 1 klient staly identyfikator
+        .credentials.username                = s_dev_id, // login = <dev>; ACL brokera: pattern %u
+        .credentials.authentication.password = CONFIG_TERMINAL_MQTT_PASSWORD,
+        .session.keepalive                   = MQTT_KEEPALIVE_S,
+        .session.last_will.topic             = s_topic_status,
+        .session.last_will.msg               = "offline",
+        .session.last_will.qos               = 1,
+        .session.last_will.retain            = 1,
     };
 
     s_client = esp_mqtt_client_init(&cfg);

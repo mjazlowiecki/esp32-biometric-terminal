@@ -9,14 +9,18 @@ from datetime import datetime
 
 import paho.mqtt.client as mqtt
 
-BROKER = "127.0.0.1"  # bez localhost
+BROKER = os.environ.get("MQTT_HOST", "127.0.0.1")  # bez localhost (Windows: ::1)
+MQTT_USER = os.environ.get("MQTT_USER")            # brak = anonimowo (broker dev na laptopie)
+MQTT_PASSWORD = os.environ.get("MQTT_PASSWORD")
+CLIENT_ID = os.environ.get("MQTT_CLIENT_ID", "terminal-server")
+DB_PATH = os.environ.get("DB_PATH", "server/events.db")
 RECORD_NO_CRC = struct.Struct("<IIHHBB2s")  # pierwsze 16 B rekordu
 
 # Test odpornosci: ulamek ACK celowo pomijanych PO zapisie w bazie
 # (symulacja awarii serwera miedzy COMMIT a ACK). 0 = normalna praca.
 DROP_ACK = float(os.environ.get("DROP_ACK", "0"))
 
-DB = sqlite3.connect("server/events.db")
+DB = sqlite3.connect(DB_PATH)
 DB.execute("""
     CREATE TABLE IF NOT EXISTS events (
         device  TEXT    NOT NULL,
@@ -93,7 +97,9 @@ def on_message(client, userdata, msg):
     client.publish(f"terminal/{device}/ack", str(ev["seq"]), qos=1)  # potem ACK - nawet dla duplikatu
 
 
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=CLIENT_ID)
+if MQTT_USER:
+    client.username_pw_set(MQTT_USER, MQTT_PASSWORD)
 client.on_connect = on_connect
 client.on_message = on_message
 client.connect(BROKER, 1883)

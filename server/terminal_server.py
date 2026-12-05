@@ -21,6 +21,8 @@ RECORD_NO_CRC = struct.Struct("<IIHHBB2s")  # pierwsze 16 B rekordu
 DROP_ACK = float(os.environ.get("DROP_ACK", "0"))
 
 DB = sqlite3.connect(DB_PATH)
+DB.execute("PRAGMA journal_mode=WAL")  # trwale w pliku bazy; odczyt (dashboard) nie blokuje zapisu
+DB.execute("PRAGMA synchronous=FULL")  # na polaczenie: fsync przy kazdym COMMIT -> ACK po trwalym zapisie
 DB.execute("""
     CREATE TABLE IF NOT EXISTS events (
         device  TEXT    NOT NULL,
@@ -73,6 +75,26 @@ def on_connect(client, userdata, flags, reason_code, properties):
     print(f"{ts()} Polaczono z brokerem: {reason_code}")
     client.subscribe("terminal/+/events", qos=1)  # + = dowolny terminal
 
+def store_event(device, ev):
+    """Zapis zdarzenia; zwraca 'nowe' / 'duplikat' / opis konfliktu. Bledy bazy -> sqlite3.Error."""
+    cur = DB.execute(
+        "INSERT OR IGNORE INTO events (device, seq, ts, user, act, action, flags, crc) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (device, ev["seq"], ev["ts"], ev["user"], ev["act"], ev["action"], ev["flags"], ev["crc"]))
+    DB.commit()  # najpierw trwaly zapis...
+
+    if cur.rowcount == 1:
+        return "nowe"
+    (stored_crc,) = DB.execute("SELECT crc FROM events WHERE device = ? AND seq = ?",
+                               (device, ev["seq"])).fetchone()
+    if stored_crc == ev["crc"]:
+        return "duplikat"
+    DB.execute(
+        "INSERT INTO conflicts (device, seq, ts, user, act, action, flags, crc) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (device, ev["seq"], ev["ts"], ev["user"], ev["act"], ev["action"], ev["flags"], ev["crc"]))
+    DB.commit()
+    return "!!! KONFLIKT: inne zdarzenie z tym samym numerem - zapisane w 'conflicts'"
 
 def on_message(client, userdata, msg):
     device = msg.topic.split("/")[1]
@@ -86,33 +108,19 @@ def on_message(client, userdata, msg):
     if not crc_ok(ev):
         print(f"{ts()} | {device} #{ev['seq']}: ZLE CRC - odrzucone, bez ACK")
         return  # terminal wysle ponownie
-
-    cur = DB.execute(
-        "INSERT OR IGNORE INTO events (device, seq, ts, user, act, action, flags, crc) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (device, ev["seq"], ev["ts"], ev["user"], ev["act"], ev["action"], ev["flags"], ev["crc"]))
-    DB.commit()  # najpierw trwaly zapis...
-
-    if cur.rowcount == 1:
-        kind = "nowe"
-    else:
-        (stored_crc,) = DB.execute("SELECT crc FROM events WHERE device = ? AND seq = ?",
-                                   (device, ev["seq"])).fetchone()
-        if stored_crc == ev["crc"]:
-            kind = "duplikat"
-        else:
-            DB.execute(
-                "INSERT INTO conflicts (device, seq, ts, user, act, action, flags, crc) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (device, ev["seq"], ev["ts"], ev["user"], ev["act"], ev["action"],
-                 ev["flags"], ev["crc"]))
-            DB.commit()
-            kind = "!!! KONFLIKT: inne zdarzenie z tym samym numerem - zapisane w 'conflicts'"
+    
+    try:
+        kind = store_event(device, ev)
+    except sqlite3.Error as e:
+        DB.rollback()  # porzuc niedokonczona transakcje
+        print(f"{ts()} | {device} #{ev['seq']}: BLAD BAZY - {e} - bez ACK (terminal ponowi)")
+        return
+    
     print(f"{ts()} | {device} #{ev['seq']:<4} user {ev['user']} akt {ev['act']} "
           f"akcja {ev['action']} -> {kind}, ACK")
     
     if random.random() < DROP_ACK:
-        print("{ts()}    [TEST] ACK celowo pominiety")
+        print(f"{ts()}    [TEST] ACK celowo pominiety")
         return
     client.publish(f"terminal/{device}/ack", str(ev["seq"]), qos=1)  # potem ACK - nawet dla duplikatu
 
@@ -122,6 +130,11 @@ if MQTT_USER:
     client.username_pw_set(MQTT_USER, MQTT_PASSWORD)
 client.on_connect = on_connect
 client.on_message = on_message
+
+jm = DB.execute("PRAGMA journal_mode").fetchone()[0]
+sy = DB.execute("PRAGMA synchronous").fetchone()[0]  # 2 = FULL
+print(f"{ts()} Baza: {DB_PATH} (journal_mode={jm}, synchronous={sy})")
+
 client.connect(BROKER, 1883)
 client.on_disconnect = on_disconnect
 client.loop_forever()

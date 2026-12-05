@@ -47,6 +47,21 @@ def crc_ok(ev):
                              ev["action"], ev["flags"], b"\x00\x00")
     return zlib.crc32(raw) == ev["crc"]
 
+# Zakresy pol wg typow w rekordzie (kontrakt, p. 3): u32 / u16 / u8
+LIMITS = {"seq": 0xFFFFFFFF, "ts": 0xFFFFFFFF, "user": 0xFFFF, "act": 0xFFFF,
+          "action": 0xFF, "flags": 0xFF, "crc": 0xFFFFFFFF}
+
+def parse_event(payload):
+    """Tresc wiadomosci -> slownik zdarzenia albo ValueError z opisem problemu."""
+    ev = json.loads(payload)  # zly JSON albo zle UTF-8 -> ValueError (podklasy)
+    if not isinstance(ev, dict):
+        raise ValueError("JSON nie jest obiektem")
+    for field, maks in LIMITS.items():
+        v = ev.get(field)
+        if type(v) is not int or not 0 <= v <= maks:
+            raise ValueError(f"pole '{field}' = {v!r}, oczekiwano liczby 0..{maks}")
+    return ev
+
 def ts():
     return datetime.now().strftime("%H:%M:%S.%f")[:-3]  # np. 12:41:07.318
 
@@ -61,7 +76,12 @@ def on_connect(client, userdata, flags, reason_code, properties):
 
 def on_message(client, userdata, msg):
     device = msg.topic.split("/")[1]
-    ev = json.loads(msg.payload)
+    try:
+        ev = parse_event(msg.payload)
+    except ValueError as e:
+        print(f"{ts()} | {device}: ZLA WIADOMOSC - {e} - odrzucone, bez ACK; "
+              f"tresc: {msg.payload[:80]!r}")
+        return
 
     if not crc_ok(ev):
         print(f"{ts()} | {device} #{ev['seq']}: ZLE CRC - odrzucone, bez ACK")

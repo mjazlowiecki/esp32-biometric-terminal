@@ -1,0 +1,28 @@
+[Unit]
+Description=Terminal IoT - serwer zdarzen (MQTT -> SQLite)
+Documentation=https://github.com/mjazlowiecki/esp32-biometric-terminal
+After=mosquitto.service
+Wants=mosquitto.service
+
+[Service]
+Type=simple
+User=terminal-server
+Group=terminal-server
+ExecStart=/opt/terminal-server/server/.venv/bin/python /opt/terminal-server/server/terminal_server.py
+EnvironmentFile=/etc/terminal-server/env
+Environment=MQTT_USER=server
+Environment=DB_PATH=/var/lib/terminal-server/events.db
+Environment=PYTHONUNBUFFERED=1
+StateDirectory=terminal-server
+Restart=on-failure
+RestartSec=5
+
+# Utwardzenie: usluga widzi tylko to, czego potrzebuje
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+
+[Install]
+WantedBy=multi-user.target

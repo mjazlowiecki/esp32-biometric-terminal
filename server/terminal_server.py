@@ -4,6 +4,7 @@ import os
 import random
 import struct
 import zlib
+import db
 
 from datetime import datetime
 
@@ -20,29 +21,7 @@ RECORD_NO_CRC = struct.Struct("<IIHHBB2s")  # pierwsze 16 B rekordu
 # (symulacja awarii serwera miedzy COMMIT a ACK). 0 = normalna praca.
 DROP_ACK = float(os.environ.get("DROP_ACK", "0"))
 
-DB = sqlite3.connect(DB_PATH)
-DB.execute("PRAGMA journal_mode=WAL")  # trwale w pliku bazy; odczyt (dashboard) nie blokuje zapisu
-DB.execute("PRAGMA synchronous=FULL")  # na polaczenie: fsync przy kazdym COMMIT -> ACK po trwalym zapisie
-DB.execute("""
-    CREATE TABLE IF NOT EXISTS events (
-        device  TEXT    NOT NULL,
-        seq     INTEGER NOT NULL,
-        ts      INTEGER NOT NULL,
-        user    INTEGER NOT NULL,
-        act     INTEGER NOT NULL,
-        action  INTEGER NOT NULL,
-        flags   INTEGER NOT NULL,
-        crc     INTEGER NOT NULL,
-        received_at TEXT DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (device, seq)
-    )""")
-DB.execute("""
-    CREATE TABLE IF NOT EXISTS conflicts (
-        device TEXT, seq INTEGER, ts INTEGER, user INTEGER, act INTEGER,
-        action INTEGER, flags INTEGER, crc INTEGER,
-        received_at TEXT DEFAULT CURRENT_TIMESTAMP
-    )""")
-
+DB = db.connect(DB_PATH)
 
 def crc_ok(ev):
     raw = RECORD_NO_CRC.pack(ev["seq"], ev["ts"], ev["user"], ev["act"],

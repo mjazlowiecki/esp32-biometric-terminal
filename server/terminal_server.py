@@ -5,8 +5,7 @@ import random
 import struct
 import zlib
 import db
-
-from datetime import datetime
+from datetime import datetime, timezone
 
 import paho.mqtt.client as mqtt
 
@@ -52,7 +51,7 @@ def on_disconnect(client, userdata, flags, reason_code, properties):
 
 def on_connect(client, userdata, flags, reason_code, properties):
     print(f"{ts()} Polaczono z brokerem: {reason_code}")
-    client.subscribe("terminal/+/events", qos=1)  # + = dowolny terminal
+    client.subscribe([("terminal/+/events", 1), ("terminal/+/status", 1)])
 
 def store_event(device, ev):
     """Zapis zdarzenia; zwraca 'nowe' / 'duplikat' / opis konfliktu. Bledy bazy -> sqlite3.Error."""
@@ -75,8 +74,32 @@ def store_event(device, ev):
     DB.commit()
     return "!!! KONFLIKT: inne zdarzenie z tym samym numerem - zapisane w 'conflicts'"
 
+UPSERT_STATUS = (
+    "INSERT INTO terminals (device, status, changed_at) VALUES (?, ?, ?) "
+    "ON CONFLICT(device) DO UPDATE SET status = excluded.status, changed_at = excluded.changed_at "
+    "WHERE terminals.status != excluded.status")  # tylko faktyczna zmiana (retained po restarcie nie przesuwa czasu)
+
+def on_status(device, payload):
+    status = payload.decode(errors="replace")
+    if status not in ("online", "offline"):
+        print(f"{ts()} | {device}: ZLY STATUS {payload[:40]!r} - pominiety")
+        return
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")  # np. 2026-12-06T13:45:00+00:00
+    try:
+        cur = DB.execute(UPSERT_STATUS, (device, status, now))
+        DB.commit()
+    except sqlite3.Error as e:
+        DB.rollback()
+        print(f"{ts()} | {device}: BLAD BAZY przy statusie - {e}")
+        return
+    if cur.rowcount:
+        print(f"{ts()} | {device}: status -> {status}")
+
 def on_message(client, userdata, msg):
-    device = msg.topic.split("/")[1]
+    _, device, kind = msg.topic.split("/")   # terminal/<dev>/events|status
+    if kind == "status":
+        on_status(device, msg.payload)
+        return
     try:
         ev = parse_event(msg.payload)
     except ValueError as e:

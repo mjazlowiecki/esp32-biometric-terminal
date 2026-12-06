@@ -12,7 +12,7 @@
 static const char *TAG = "oled";
 
 #define OLED_ADDR       0x3C
-#define OLED_SPEED_HZ   400000
+#define OLED_SPEED_HZ   100000
 #define OLED_TIMEOUT_MS 50
 #define OLED_TX_BUF_LEN 32
 

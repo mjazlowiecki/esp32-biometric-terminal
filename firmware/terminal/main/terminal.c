@@ -60,6 +60,7 @@ void app_main(void)
     ESP_LOGI(TAG, "Firmware v3 start");
 #if CONFIG_TERMINAL_BOARD_TEST
     board_test_run(); // nie wraca; normalna praca w ogóle nie startuje
+    return;
 #endif
 
     ESP_ERROR_CHECK(nvs_flash_init());

@@ -1,6 +1,7 @@
 #include "board_test.h"
 
 #include "driver/gpio.h"
+#include "driver/uart.h"
 #include "ds3231.h"
 #include "encoder.h"
 #include "esp_log.h"
@@ -54,8 +55,12 @@ static void test_indicators(void)
         led_set(leds[i].led, false);
     }
 
-    ESP_LOGI(TAG, "Buzzer 2700 Hz, 200 ms (GPIO14 -> Q2)");
-    buzzer_beep(2700, 200);
+    ESP_LOGI(TAG, "Buzzer: ton 2700 Hz przez 5 s - mierz");
+    ESP_ERROR_CHECK(buzzer_tone(2700));
+    vTaskDelay(pdMS_TO_TICKS(5000));
+    buzzer_off();
+    ESP_LOGI(TAG, "Buzzer: cisza przez 5 s - mierz");
+    vTaskDelay(pdMS_TO_TICKS(5000));
 }
 
 static void test_encoder(void)
@@ -136,6 +141,22 @@ static void test_oled(void)
     u8g2_SendBuffer(u8g2);
 
     ESP_LOGI(TAG, "OLED: sprawdz ramke, 2 napisy i prostokat");
+}
+
+static void test_fp_loopback(void)
+{
+    ESP_LOGI(TAG, "--- Petla UART2: J2 pin 3 zwarty z pinem 4, czytnik odlaczony ---");
+    ESP_ERROR_CHECK(fp_init()); // pominac, jesli fp_init() bylo juz wywolane wczesniej
+
+    const uint8_t out[]     = {0x55, 0xAA, 0x0F, 0xF0};
+    uint8_t in[sizeof(out)] = {0};
+
+    uart_flush_input(UART_NUM_2);
+    uart_write_bytes(UART_NUM_2, out, sizeof(out));
+    int got = uart_read_bytes(UART_NUM_2, in, sizeof(in), pdMS_TO_TICKS(100));
+
+    ESP_LOGI(TAG, "odebrano %d/%d B: %02X %02X %02X %02X", got, (int)sizeof(out), in[0], in[1],
+             in[2], in[3]);
 }
 
 static void test_sdcard(void)
@@ -264,10 +285,11 @@ void board_test_run(void)
     ESP_LOGI(TAG, "=== Test plytki rev. 2 ===");
     ESP_ERROR_CHECK(indicators_init());
 
-    test_indicators(); // raz na starcie - szybki przeglad diod i buzzera
-    test_i2c_rtc();
-    test_oled();
-    test_sdcard();
+    // test_indicators(); // raz na starcie - szybki przeglad diod i buzzera
+    // test_fp_loopback();
+    // test_i2c_rtc();
+    // test_oled();
+    // test_sdcard();
     test_fingerprint();
-    test_encoder(); // interaktywny, nie wraca - zawsze ostatni
+    // test_encoder(); // interaktywny, nie wraca - zawsze ostatni
 }

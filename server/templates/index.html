@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Terminal IoT - przeglad</title>
+    <meta http-equiv="refresh" content="5">
+  <style>
+    table { border-collapse: collapse; margin-bottom: 1.5em; }
+    th, td { border: 1px solid #999; padding: 2px 8px; }
+  </style>
+</head>
+<body>
+  <h1>Przeglad</h1>
+
+  <h2>Terminale</h2>
+  <table>
+    <tr><th>Terminal</th><th>Stan</th><th>Od</th><th>Ostatnie zdarzenie</th></tr>
+    {% for t in terminals %}
+    <tr>
+      <td>{{ t.device }}</td>
+      <td>{{ t.status }}</td>
+      <td>{{ t.changed_at | czas_iso }}</td>
+      <td>{{ "#" ~ t.last_seq if t.last_seq else "-" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">brak danych o terminalach</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Ostatnie zdarzenia</h2>
+  <table>
+    <tr><th>Terminal</th><th>#</th><th>Czas</th><th>ID palca</th><th>Aktywnosc</th><th>Akcja</th></tr>
+    {% for e in events %}
+    <tr>
+      <td>{{ e.device }}</td>
+      <td>{{ e.seq }}</td>
+      <td>{{ e.ts | czas }}{% if e.flags % 2 == 0 %} (czas niepewny){% endif %}</td>
+      <td>{{ e.user }}</td>
+      <td>{% if e.action == 3 %}-{% else %}{{ e.act_name or "nieznana (%d)" % e.act }}{% endif %}</td>
+      <td>{{ actions.get(e.action, e.action) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

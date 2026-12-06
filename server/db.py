@@ -46,11 +46,12 @@ INSERT OR IGNORE INTO activities (id, name, min_min, max_min) VALUES
     (4, 'Nauka', 45, 0), (5, 'Test A', 0, 0), (6, 'Test B', 0, 0);
 """
 
-def connect(path):
-    """Polaczenie z bazą: ustawienia wymagane przez gwarancje 'ACK po COMMIT'"""
+def connect(path, schema=True):
+    """Polaczenie z bazą: ustawienia wymagane przez gwarancje 'ACK po COMMIT' + schemat, jesli schema=True"""
     db = sqlite3.connect(path)
-    db.execute("PRAGMA journal_mode=WAL")   # trwale w pliku bazy odczyt nie blokuje zapisu
-    db.execute("PRAGMA synchronous=FULL")   # na polaczenie fsync przy kazdym COMMIT
-    db.execute("PRAGMA foreign_keys=ON")    # na polaczenie SQLite domyslnie NIE sprawdza kluczy obcych
-    db.executescript(SCHEMA)                # CREATE ... IF NOT EXISTS:  przy kazdym starcie
+    db.execute("PRAGMA journal_mode=WAL")   # trwale w pliku bazy; odczyt nie blokuje zapisu
+    db.execute("PRAGMA synchronous=FULL")   # na polaczenie: fsync przy kazdym COMMIT
+    db.execute("PRAGMA foreign_keys=ON")    # na polaczenie: SQLite domyslnie NIE sprawdza kluczy obcych
+    if schema:
+        db.executescript(SCHEMA)            # CREATE ... IF NOT EXISTS + aktywnosci: raz przy starcie programu
     return db

@@ -1,0 +1,524 @@
+ipts\python.exe' 'C:/Espressif/frameworks/esp-idf-v5.5.1/\tools\idf.py'"...
+--- Warning: GDB cannot open serial ports accessed as COMx
+--- Using \\.\COM3 instead...
+--- esp-idf-monitor 1.8.0 on \\.\COM3 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+I (13) boot: ESP-IDF v5.5.1 2nd stage bootloader
+I (13) boot: compile time Nov  2 2026 18:53:18
+I (13) boot: Multicore bootloader
+I (14) boot: chip revision: v3.1
+I (16) boot.esp32: SPI Speed      : 40MHz
+I (20) boot.esp32: SPI Mode       : DIO
+I (24) boot.esp32: SPI Flash Size : 4MB
+I (27) boot: Enabling RNG early entropy source...
+I (32) boot: Partition Table:
+I (34) boot: ## Label            Usage          Type ST Offset   Length
+I (41) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (47) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (54) boot:  2 factory          factory app      00 00 00010000 00177000
+I (60) boot: End of partition table
+I (64) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=2818ch (164236) map
+I (127) esp_image: segment 1: paddr=000381b4 vaddr=3ffb0000 size=04168h ( 16744) load
+I (134) esp_image: segment 2: paddr=0003c324 vaddr=40080000 size=03cf4h ( 15604) load
+I (140) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=bdb54h (777044) map
+I (406) esp_image: segment 4: paddr=000fdb7c vaddr=40083cf4 size=17820h ( 96288) load
+I (443) esp_image: segment 5: paddr=001153a4 vaddr=50000000 size=00020h (    32) load
+I (457) boot: Loaded app from partition at offset 0x10000
+I (457) boot: Disabling RNG early entropy source...
+I (467) cpu_start: Multicore app
+I (476) cpu_start: Pro cpu start user code
+I (476) cpu_start: cpu freq: 160000000 Hz
+I (476) app_init: Application information:
+I (476) app_init: Project name:     terminal
+I (480) app_init: App version:      smiw-sem6-81-g57d11c1-dirty
+I (486) app_init: Compile time:     Dec  6 2026 12:35:40
+I (491) app_init: ELF file SHA256:  3e5856f8f...
+I (495) app_init: ESP-IDF:          v5.5.1
+I (499) efuse_init: Min chip rev:     v0.0
+I (503) efuse_init: Max chip rev:     v3.99 
+I (507) efuse_init: Chip rev:         v3.1
+I (511) heap_init: Initializing. RAM available for dynamic allocation:
+I (517) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (522) heap_init: At 3FFBAF00 len 00025100 (148 KiB): DRAM
+I (527) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (533) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (538) heap_init: At 4009B514 len 00004AEC (18 KiB): IRAM
+I (545) spi_flash: detected chip: generic
+I (547) spi_flash: flash io: dio
+I (551) main_task: Started on CPU0
+I (561) main_task: Calling app_main()
+I (561) terminal: Firmware v3 start
+I (571) i2c_bus: Skan magistrali I2C...
+I (581) i2c_bus:   urzadzenie pod adresem 0x3C
+I (581) i2c_bus:   urzadzenie pod adresem 0x57
+I (591) i2c_bus:   urzadzenie pod adresem 0x68
+I (591) i2c_bus: Znaleziono: 3 urzadzen I2C
+I (591) timesync: Czas systemowy z RTC
+E (791) sdmmc_sd: sdmmc_init_sd_if_cond: send_if_cond (1) returned 0x108
+E (791) vfs_fat_sdmmc: sdmmc_card_init failed (0x108).
+HINT: Please verify if there is an SD card inserted into the SD slot. Then, try rebooting the board.
+E (791) sdcard: sdcard_init(50): mount
+E (791) terminal: Brak karty SD - zdarzenia nie beda zapisywane!
+I (1001) terminal: Czytnik OK, szablonow w pamieci: 3
+I (1021) terminal: Pierwsze wolne miejsce w bazie: 0
+I (1481) wifi:wifi driver task: 3ffc3d14, prio:23, stack:6656, core=0
+I (1481) wifi:wifi firmware version: 14da9b7
+I (1481) wifi:wifi certification version: v7.0
+I (1481) wifi:config NVS flash: enabled
+I (1481) wifi:config nano formatting: disabled
+I (1491) wifi:Init data frame dynamic rx buffer num: 32
+I (1491) wifi:Init static rx mgmt buffer num: 5
+I (1501) wifi:Init management short buffer num: 32
+I (1501) wifi:Init dynamic tx buffer num: 32
+I (1501) wifi:Init static rx buffer size: 1600
+I (1511) wifi:Init static rx buffer num: 10
+I (1511) wifi:Init dynamic rx buffer num: 32
+I (1521) wifi_init: rx ba win: 6
+I (1521) wifi_init: accept mbox: 6
+I (1521) wifi_init: tcpip mbox: 32
+I (1531) wifi_init: udp mbox: 6
+I (1531) wifi_init: tcp mbox: 6
+I (1531) wifi_init: tcp tx win: 5760
+I (1531) wifi_init: tcp rx win: 5760
+I (1541) wifi_init: tcp mss: 1440
+I (1541) wifi_init: WiFi IRAM OP enabled
+I (1541) wifi_init: WiFi RX IRAM OP enabled
+I (1571) phy_init: phy_version 4861,b71b5ad,Aug  5 2025,11:16:06
+W (1571) phy_init: failed to load RF calibration data (0x1102), falling back to full calibration
+I (1651) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(2)
+I (1661) wifi:mode : sta (a4:f0:0f:5d:c7:d8)
+I (1661) wifi:enable tsf
+I (1671) mqtt: Terminal a4f00f5dc7d8, broker mqtt://terminal-srv.local:1883
+I (1671) ui: stan 0 -> 0
+I (2561) wifi:new:<6,0>, old:<1,0>, ap:<255,255>, sta:<6,0>, prof:1, snd_ch_cfg:0x0
+I (2561) wifi:state: init -> auth (0xb0)
+I (2581) wifi:state: auth -> assoc (0x0)
+I (2591) wifi:state: assoc -> run (0x10)
+I (2631) wifi:connected with Jazlowieccy_Intermatik.eu, aid = 53, channel 6, BW20, bssid = 08:4f:0a:89:21:20
+I (2631) wifi:security: WPA2-PSK, phy: bgn, rssi: -64
+I (2641) wifi:pm start, type: 1
+
+I (2641) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (2701) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (5861) esp_netif_handlers: sta ip: 192.168.100.170, mask: 255.255.255.0, gw: 192.168.100.1
+I (5861) net: Polaczono, IP: 192.168.100.170
+I (8471) wifi:<ba-add>idx:0 (ifx:0, 08:4f:0a:89:21:20), tid:0, ssn:4, winSize:64
+W (8671) mqtt: Broker nieosiagalny: ESP_ERR_ESP_TLS_CANNOT_RESOLVE_HOSTNAME - ponawianie w tle
+I (8841) timesync: SNTP: czas zsynchronizowany, zapisano do RTC
+I (13) boot: ESP-IDF v5.5.1 2nd stage bootloader
+I (13) boot: compile time Nov  2 2026 18:53:18
+I (13) boot: Multicore bootloader
+I (14) boot: chip revision: v3.1
+I (16) boot.esp32: SPI Speed      : 40MHz
+I (20) boot.esp32: SPI Mode       : DIO
+I (24) boot.esp32: SPI Flash Size : 4MB
+I (27) boot: Enabling RNG early entropy source...
+I (32) boot: Partition Table:
+I (34) boot: ## Label            Usage          Type ST Offset   Length
+I (41) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (47) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (54) boot:  2 factory          factory app      00 00 00010000 00177000
+I (60) boot: End of partition table
+I (64) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=2818ch (164236) map
+I (127) esp_image: segment 1: paddr=000381b4 vaddr=3ffb0000 size=04168h ( 16744) load
+I (134) esp_image: segment 2: paddr=0003c324 vaddr=40080000 size=03cf4h ( 15604) load
+I (140) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=bdb54h (777044) map
+I (406) esp_image: segment 4: paddr=000fdb7c vaddr=40083cf4 size=17820h ( 96288) load
+I (443) esp_image: segment 5: paddr=001153a4 vaddr=50000000 size=00020h (    32) load
+I (457) boot: Loaded app from partition at offset 0x10000
+I (457) boot: Disabling RNG early entropy source...
+I (467) cpu_start: Multicore app
+I (476) cpu_start: Pro cpu start user code
+I (476) cpu_start: cpu freq: 160000000 Hz
+I (476) app_init: Application information:
+I (476) app_init: Project name:     terminal
+I (480) app_init: App version:      smiw-sem6-81-g57d11c1-dirty
+I (486) app_init: Compile time:     Dec  6 2026 12:35:40
+I (491) app_init: ELF file SHA256:  3e5856f8f...
+I (495) app_init: ESP-IDF:          v5.5.1
+I (499) efuse_init: Min chip rev:     v0.0
+I (503) efuse_init: Max chip rev:     v3.99 
+I (507) efuse_init: Chip rev:         v3.1
+I (511) heap_init: Initializing. RAM available for dynamic allocation:
+I (517) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (522) heap_init: At 3FFBAF00 len 00025100 (148 KiB): DRAM
+I (527) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (533) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (538) heap_init: At 4009B514 len 00004AEC (18 KiB): IRAM
+I (545) spi_flash: detected chip: generic
+I (547) spi_flash: flash io: dio
+I (551) main_task: Started on CPU0
+I (561) main_task: Calling app_main()
+I (561) terminal: Firmware v3 start
+I (581) i2c_bus: Skan magistrali I2C...
+I (591) i2c_bus:   urzadzenie pod adresem 0x3C
+I (601) i2c_bus:   urzadzenie pod adresem 0x57
+I (601) i2c_bus:   urzadzenie pod adresem 0x68
+I (601) i2c_bus: Znaleziono: 3 urzadzen I2C
+I (611) timesync: Czas systemowy z RTC
+I (651) sdspi_transaction: cmd=5, R1 response: command not supported
+Name: MSSD0
+Type: SDHC
+Speed: 10.00 MHz (limit: 10.00 MHz)
+Size: 14950MB
+CSD: ver=2, sector_size=512, capacity=30617600 read_bl_len=9
+SSR: bus_width=1
+I (751) event_store: Utworzono pusty dziennik /sd/events.bin
+I (751) event_store: Dziennik: 0 rekordow, next_seq=1, acked_seq=0, do wyslania: 0
+I (751) sessions: Trwajacych sesji: 0
+W (761) terminal: TEST: generuje 100 zdarzen uzytkownika 999
+I (1561) sessions: START #1: ID 999, akt 1
+I (1571) sessions: STOP  #2: ID 999, akt 1
+I (1581) sessions: START #3: ID 999, akt 2
+I (1581) sessions: STOP  #4: ID 999, akt 2
+I (1601) sessions: START #5: ID 999, akt 3
+I (1611) sessions: STOP  #6: ID 999, akt 3
+I (1611) sessions: START #7: ID 999, akt 4
+I (1631) sessions: STOP  #8: ID 999, akt 4
+I (1641) sessions: START #9: ID 999, akt 1
+I (1641) sessions: STOP  #10: ID 999, akt 1
+I (1651) sessions: START #11: ID 999, akt 2
+I (1661) sessions: STOP  #12: ID 999, akt 2
+I (1671) sessions: START #13: ID 999, akt 3
+I (1671) sessions: STOP  #14: ID 999, akt 3
+I (1691) sessions: START #15: ID 999, akt 4
+I (1701) sessions: STOP  #16: ID 999, akt 4
+I (1701) sessions: START #17: ID 999, akt 1
+I (1711) sessions: STOP  #18: ID 999, akt 1
+I (1721) sessions: START #19: ID 999, akt 2
+I (1731) sessions: STOP  #20: ID 999, akt 2
+I (1731) sessions: START #21: ID 999, akt 3
+I (1751) sessions: STOP  #22: ID 999, akt 3
+I (1761) sessions: START #23: ID 999, akt 4
+I (1761) sessions: STOP  #24: ID 999, akt 4
+I (1771) sessions: START #25: ID 999, akt 1
+I (1781) sessions: STOP  #26: ID 999, akt 1
+I (1791) sessions: START #27: ID 999, akt 2
+I (1791) sessions: STOP  #28: ID 999, akt 2
+I (1811) sessions: START #29: ID 999, akt 3
+I (1821) sessions: STOP  #30: ID 999, akt 3
+I (1821) sessions: START #31: ID 999, akt 4
+I (1841) sessions: STOP  #32: ID 999, akt 4
+I (1851) sessions: START #33: ID 999, akt 1
+I (1851) sessions: STOP  #34: ID 999, akt 1
+I (1861) sessions: START #35: ID 999, akt 2
+I (1871) sessions: STOP  #36: ID 999, akt 2
+I (1881) sessions: START #37: ID 999, akt 3
+I (1881) sessions: STOP  #38: ID 999, akt 3
+I (1901) sessions: START #39: ID 999, akt 4
+I (1911) sessions: STOP  #40: ID 999, akt 4
+I (1911) sessions: START #41: ID 999, akt 1
+I (1921) sessions: STOP  #42: ID 999, akt 1
+I (1931) sessions: START #43: ID 999, akt 2
+I (1941) sessions: STOP  #44: ID 999, akt 2
+I (1941) sessions: START #45: ID 999, akt 3
+I (1961) sessions: STOP  #46: ID 999, akt 3
+I (1971) sessions: START #47: ID 999, akt 4
+I (1971) sessions: STOP  #48: ID 999, akt 4
+I (1981) sessions: START #49: ID 999, akt 1
+I (1991) sessions: STOP  #50: ID 999, akt 1
+I (2001) sessions: START #51: ID 999, akt 2
+I (2001) sessions: STOP  #52: ID 999, akt 2
+I (2021) sessions: START #53: ID 999, akt 3
+I (2031) sessions: STOP  #54: ID 999, akt 3
+I (2031) sessions: START #55: ID 999, akt 4
+I (2051) sessions: STOP  #56: ID 999, akt 4
+I (2061) sessions: START #57: ID 999, akt 1
+I (2061) sessions: STOP  #58: ID 999, akt 1
+I (2071) sessions: START #59: ID 999, akt 2
+I (2081) sessions: STOP  #60: ID 999, akt 2
+I (2091) sessions: START #61: ID 999, akt 3
+I (2091) sessions: STOP  #62: ID 999, akt 3
+I (2111) sessions: START #63: ID 999, akt 4
+I (2121) sessions: STOP  #64: ID 999, akt 4
+I (2121) sessions: START #65: ID 999, akt 1
+I (2131) sessions: STOP  #66: ID 999, akt 1
+I (2141) sessions: START #67: ID 999, akt 2
+I (2151) sessions: STOP  #68: ID 999, akt 2
+I (2151) sessions: START #69: ID 999, akt 3
+I (2171) sessions: STOP  #70: ID 999, akt 3
+I (2181) sessions: START #71: ID 999, akt 4
+I (2181) sessions: STOP  #72: ID 999, akt 4
+I (2191) sessions: START #73: ID 999, akt 1
+I (2201) sessions: STOP  #74: ID 999, akt 1
+I (2211) sessions: START #75: ID 999, akt 2
+I (2211) sessions: STOP  #76: ID 999, akt 2
+I (2231) sessions: START #77: ID 999, akt 3
+I (2241) sessions: STOP  #78: ID 999, akt 3
+I (2241) sessions: START #79: ID 999, akt 4
+I (2261) sessions: STOP  #80: ID 999, akt 4
+I (2271) sessions: START #81: ID 999, akt 1
+I (2271) sessions: STOP  #82: ID 999, akt 1
+I (2291) sessions: START #83: ID 999, akt 2
+I (2301) sessions: STOP  #84: ID 999, akt 2
+I (2301) sessions: START #85: ID 999, akt 3
+I (2311) sessions: STOP  #86: ID 999, akt 3
+I (2321) sessions: START #87: ID 999, akt 4
+I (2331) sessions: STOP  #88: ID 999, akt 4
+I (2331) sessions: START #89: ID 999, akt 1
+I (2351) sessions: STOP  #90: ID 999, akt 1
+I (2361) sessions: START #91: ID 999, akt 2
+I (2361) sessions: STOP  #92: ID 999, akt 2
+I (2371) sessions: START #93: ID 999, akt 3
+I (2381) sessions: STOP  #94: ID 999, akt 3
+I (2391) sessions: START #95: ID 999, akt 4
+I (2391) sessions: STOP  #96: ID 999, akt 4
+I (2411) sessions: START #97: ID 999, akt 1
+I (2421) sessions: STOP  #98: ID 999, akt 1
+I (2421) sessions: START #99: ID 999, akt 2
+I (2431) sessions: STOP  #100: ID 999, akt 2
+W (2431) terminal: TEST: 100 zdarzen zapisanych w 1668 ms
+I (2631) terminal: Czytnik OK, szablonow w pamieci: 3
+I (2651) terminal: Pierwsze wolne miejsce w bazie: 0
+I (3111) wifi:wifi driver task: 3ffca824, prio:23, stack:6656, core=0
+I (3121) wifi:wifi firmware version: 14da9b7
+I (3121) wifi:wifi certification version: v7.0
+I (3121) wifi:config NVS flash: enabled
+I (3121) wifi:config nano formatting: disabled
+I (3131) wifi:Init data frame dynamic rx buffer num: 32
+I (3131) wifi:Init static rx mgmt buffer num: 5
+I (3131) wifi:Init management short buffer num: 32
+I (3141) wifi:Init dynamic tx buffer num: 32
+I (3141) wifi:Init static rx buffer size: 1600
+I (3151) wifi:Init static rx buffer num: 10
+I (3151) wifi:Init dynamic rx buffer num: 32
+I (3161) wifi_init: rx ba win: 6
+I (3161) wifi_init: accept mbox: 6
+I (3161) wifi_init: tcpip mbox: 32
+I (3161) wifi_init: udp mbox: 6
+I (3171) wifi_init: tcp mbox: 6
+I (3171) wifi_init: tcp tx win: 5760
+I (3171) wifi_init: tcp rx win: 5760
+I (3181) wifi_init: tcp mss: 1440
+I (3181) wifi_init: WiFi IRAM OP enabled
+I (3181) wifi_init: WiFi RX IRAM OP enabled
+I (3191) phy_init: phy_version 4861,b71b5ad,Aug  5 2025,11:16:06
+I (3281) wifi:mode : sta (a4:f0:0f:5d:c7:d8)
+I (3281) wifi:enable tsf
+I (3291) mqtt: Terminal a4f00f5dc7d8, broker mqtt://terminal-srv.local:1883
+I (3291) ui: stan 0 -> 0
+I (3301) wifi:new:<6,0>, old:<1,0>, ap:<255,255>, sta:<6,0>, prof:1, snd_ch_cfg:0x0
+I (3301) wifi:state: init -> auth (0xb0)
+I (3321) wifi:state: auth -> assoc (0x0)
+I (3321) wifi:state: assoc -> run (0x10)
+I (3331) wifi:state: run -> init (0x4a0)
+I (3341) wifi:new:<6,0>, old:<6,0>, ap:<255,255>, sta:<6,0>, prof:1, snd_ch_cfg:0x0
+W (3341) net: Brak polaczenia (reason: 4) - praca offline, ponawianie co 5 s
+W (3631) wifi:tx null, bss is null
+W (10761) net: Brak polaczenia (reason: 205) - praca offline, ponawianie co 5 s
+I (15771) wifi:new:<6,0>, old:<6,0>, ap:<255,255>, sta:<6,0>, prof:1, snd_ch_cfg:0x0
+I (15771) wifi:state: init -> auth (0xb0)
+I (15801) wifi:state: auth -> assoc (0x0)
+I (15801) wifi:state: assoc -> run (0x10)
+I (15851) wifi:connected with Jazlowieccy_Intermatik.eu, aid = 68, channel 6, BW20, bssid = 08:4f:0a:89:21:20
+I (15851) wifi:security: WPA2-PSK, phy: bgn, rssi: -69
+I (15861) wifi:pm start, type: 1
+
+I (15861) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (15921) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (19081) esp_netif_handlers: sta ip: 192.168.100.170, mask: 255.255.255.0, gw: 192.168.100.1
+I (19081) net: Polaczono, IP: 192.168.100.170
+I (25371) wifi:<ba-add>idx:0 (ifx:0, 08:4f:0a:89:21:20), tid:0, ssn:4, winSize:64
+E (25381) mqtt: Broker odmowil polaczenia (kod 5)
+I (38371) timesync: SNTP: czas zsynchronizowany, zapisano do RTC
+I (506561) mqtt: Polaczono z brokerem
+I (506581) sync: Wyslano #1
+I (507081) sync: ACK #1
+I (507081) sync: Wyslano #2
+I (507461) sync: ACK #2
+I (507471) sync: Wyslano #3
+I (507851) sync: ACK #3
+I (507861) sync: Wyslano #4
+I (508481) sync: ACK #4
+I (508491) sync: Wyslano #5
+I (508621) sync: ACK #5
+I (508631) sync: Wyslano #6
+I (509131) sync: ACK #6
+I (509141) sync: Wyslano #7
+I (509501) sync: ACK #7
+I (509511) sync: Wyslano #8
+I (509641) sync: ACK #8
+I (509651) sync: Wyslano #9
+I (509891) sync: ACK #9
+I (509901) sync: Wyslano #10
+I (510151) sync: ACK #10
+I (510161) sync: Wyslano #11
+I (510521) sync: ACK #11
+I (510531) sync: Wyslano #12
+I (510661) sync: ACK #12
+I (510671) sync: Wyslano #13
+I (510911) sync: ACK #13
+I (510921) sync: Wyslano #14
+I (511171) sync: ACK #14
+I (511181) sync: Wyslano #15
+I (511541) sync: ACK #15
+I (511551) sync: Wyslano #16
+I (511681) sync: ACK #16
+I (511691) sync: Wyslano #17
+I (511941) sync: ACK #17
+I (511951) sync: Wyslano #18
+I (512191) sync: ACK #18
+I (512201) sync: Wyslano #19
+I (512571) sync: ACK #19
+I (512571) sync: Wyslano #20
+I (512701) sync: ACK #20
+I (512711) sync: Wyslano #21
+I (512961) sync: ACK #21
+I (512981) sync: Wyslano #22
+I (513211) sync: ACK #22
+I (513221) sync: Wyslano #23
+I (513591) sync: ACK #23
+I (513601) sync: Wyslano #24
+I (513981) sync: ACK #24
+I (514001) sync: Wyslano #25
+I (514241) sync: ACK #25
+I (514251) sync: Wyslano #26
+I (514611) sync: ACK #26
+I (514621) sync: Wyslano #27
+I (515011) sync: ACK #27
+I (515021) sync: Wyslano #28
+I (515381) sync: ACK #28
+I (515391) sync: Wyslano #29
+I (515781) sync: ACK #29
+I (515791) sync: Wyslano #30
+I (516031) sync: ACK #30
+I (516041) sync: Wyslano #31
+I (516401) sync: ACK #31
+I (516411) sync: Wyslano #32
+I (516801) sync: ACK #32
+I (516811) sync: Wyslano #33
+I (517051) sync: ACK #33
+I (517061) sync: Wyslano #34
+I (517421) sync: ACK #34
+I (517431) sync: Wyslano #35
+I (517811) sync: ACK #35
+I (517821) sync: Wyslano #36
+I (518071) sync: ACK #36
+I (518081) sync: Wyslano #37
+I (518451) sync: ACK #37
+I (518461) sync: Wyslano #38
+I (518841) sync: ACK #38
+I (518851) sync: Wyslano #39
+I (519471) sync: ACK #39
+I (519481) sync: Wyslano #40
+I (519861) sync: ACK #40
+I (519871) sync: Wyslano #41
+I (520121) sync: ACK #41
+I (520131) sync: Wyslano #42
+I (520501) sync: ACK #42
+I (520511) sync: Wyslano #43
+I (520641) sync: ACK #43
+I (520651) sync: Wyslano #44
+I (520901) sync: ACK #44
+I (520911) sync: Wyslano #45
+I (521151) sync: ACK #45
+I (521161) sync: Wyslano #46
+I (521521) sync: ACK #46
+I (521531) sync: Wyslano #47
+I (521671) sync: ACK #47
+I (521671) sync: Wyslano #48
+I (521921) sync: ACK #48
+I (521931) sync: Wyslano #49
+I (522171) sync: ACK #49
+I (522181) sync: Wyslano #50
+I (522541) sync: ACK #50
+I (522551) sync: Wyslano #51
+I (522681) sync: ACK #51
+I (522691) sync: Wyslano #52
+I (522941) sync: ACK #52
+I (522951) sync: Wyslano #53
+I (523191) sync: ACK #53
+I (523201) sync: Wyslano #54
+I (523561) sync: ACK #54
+I (523571) sync: Wyslano #55
+I (523951) sync: ACK #55
+I (523961) sync: Wyslano #56
+I (524211) sync: ACK #56
+I (524221) sync: Wyslano #57
+I (524581) sync: ACK #57
+I (524591) sync: Wyslano #58
+I (524971) sync: ACK #58
+I (524981) sync: Wyslano #59
+I (525231) sync: ACK #59
+I (525241) sync: Wyslano #60
+I (525601) sync: ACK #60
+I (525611) sync: Wyslano #61
+I (526001) sync: ACK #61
+I (526011) sync: Wyslano #62
+I (526251) sync: ACK #62
+I (526261) sync: Wyslano #63
+I (526621) sync: ACK #63
+I (526631) sync: Wyslano #64
+I (527021) sync: ACK #64
+I (527031) sync: Wyslano #65
+I (527391) sync: ACK #65
+I (527401) sync: Wyslano #66
+I (527781) sync: ACK #66
+I (527791) sync: Wyslano #67
+I (528041) sync: ACK #67
+I (528051) sync: Wyslano #68
+I (528411) sync: ACK #68
+I (528421) sync: Wyslano #69
+I (528801) sync: ACK #69
+I (528811) sync: Wyslano #70
+I (529061) sync: ACK #70
+I (529071) sync: Wyslano #71
+I (529431) sync: ACK #71
+I (529441) sync: Wyslano #72
+I (529571) sync: ACK #72
+I (529581) sync: Wyslano #73
+I (529831) sync: ACK #73
+I (529841) sync: Wyslano #74
+I (530451) sync: ACK #74
+I (530461) sync: Wyslano #75
+I (530861) sync: ACK #75
+I (530861) sync: Wyslano #76
+I (531481) sync: ACK #76
+I (531491) sync: Wyslano #77
+I (531621) sync: ACK #77
+I (531631) sync: Wyslano #78
+I (531881) sync: ACK #78
+I (531891) sync: Wyslano #79
+I (532131) sync: ACK #79
+I (532141) sync: Wyslano #80
+I (532501) sync: ACK #80
+I (532511) sync: Wyslano #81
+I (532641) sync: ACK #81
+I (532651) sync: Wyslano #82
+I (532891) sync: ACK #82
+I (532901) sync: Wyslano #83
+I (533151) sync: ACK #83
+I (533161) sync: Wyslano #84
+I (533521) sync: ACK #84
+I (533531) sync: Wyslano #85
+I (533661) sync: ACK #85
+I (533671) sync: Wyslano #86
+I (533911) sync: ACK #86
+I (533921) sync: Wyslano #87
+I (534171) sync: ACK #87
+I (534181) sync: Wyslano #88
+I (534541) sync: ACK #88
+I (534551) sync: Wyslano #89
+I (534681) sync: ACK #89
+I (534691) sync: Wyslano #90
+I (534941) sync: ACK #90
+I (534951) sync: Wyslano #91
+I (535191) sync: ACK #91
+I (535201) sync: Wyslano #92
+I (535561) sync: ACK #92
+I (535571) sync: Wyslano #93
+I (535701) sync: ACK #93
+I (535711) sync: Wyslano #94
+I (535951) sync: ACK #94
+I (535961) sync: Wyslano #95
+I (536211) sync: ACK #95
+I (536221) sync: Wyslano #96
+I (536581) sync: ACK #96
+I (536591) sync: Wyslano #97
+I (536971) sync: ACK #97
+I (536981) sync: Wyslano #98
+I (537231) sync: ACK #98
+I (537241) sync: Wyslano #99
+I (537601) sync: ACK #99
+I (537611) sync: Wyslano #100
+I (538001) sync: ACK #100

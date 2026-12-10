@@ -29,3 +29,29 @@ def test_s3_start_bez_stop_to_sesja_w_toku():
     assert len(sessions) == 1
     assert sessions[0].state == "w_toku"
     assert sessions[0].duration is None
+
+def test_s4_start_przy_otwartej_porzuca_poprzednia():
+    sessions, _ = build_sessions([ev(1, START, act=1), ev(2, START, act=2)])
+    first, second = sessions
+    assert (first.state, first.notes, first.end_seq) == ("porzucona", ["przerwana_startem"], 2)
+    assert first.duration is None                      # porzuconej nie liczymy
+    assert (second.act, second.state) == (2, "w_toku")
+
+
+def test_s5_enroll_porzuca_otwarta_sesje():
+    sessions, _ = build_sessions([ev(1, START), ev(2, ENROLL, act=0)])
+    assert len(sessions) == 1                          # ENROLL sam nie tworzy sesji
+    s = sessions[0]
+    assert (s.state, s.notes, s.end_seq) == ("porzucona", ["przerwana_enroll"], 2)
+
+
+def test_s6_stop_bez_start_to_anomalia():
+    sessions, anomalies = build_sessions([ev(1, STOP)])
+    assert sessions == []
+    assert anomalies == [{"device": "d1", "user": 2, "seq": 1, "reason": "stop_bez_start"}]
+
+
+def test_s7_stop_innej_aktywnosci_zamyka_z_uwaga():
+    sessions, _ = build_sessions([ev(1, START, act=1), ev(2, STOP, act=2)])
+    s = sessions[0]
+    assert (s.state, s.notes, s.duration) == ("zamknieta", ["inna_aktywnosc"], 60)

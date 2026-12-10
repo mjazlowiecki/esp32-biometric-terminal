@@ -23,6 +23,11 @@ class Session:
             return None
         return self.end_ts - self.start_ts
 
+def _abandon(session, ev, reason):
+    """Sesja przerwana bez STOP: zapamietaj zdarzenie, ktore ja przerwalo; czas nieliczony."""
+    session.end_seq, session.end_ts = ev["seq"], ev["ts"]
+    session.state = "porzucona"
+    session.notes.append(reason)
 
 def build_sessions(events):
     """Zdarzenia (slowniki lub sqlite3.Row z kolumnami tabeli events) -> (sesje, anomalie).
@@ -37,12 +42,25 @@ def build_sessions(events):
         current = open_by_finger.get(finger)
 
         if ev["action"] == START:
+            if current is not None:                       # S4: nowy START bez STOP poprzedniej
+                _abandon(current, ev, "przerwana_startem")
             s = Session(ev["device"], ev["user"], ev["act"], ev["seq"], ev["ts"])
             sessions.append(s)
             open_by_finger[finger] = s
-        elif ev["action"] == STOP and current is not None:
-            current.end_seq, current.end_ts = ev["seq"], ev["ts"]
-            current.state = "zamknieta"
+
+        elif ev["action"] == STOP:
+            if current is None:                           # S6: nie ma czego zamknac
+                anomalies.append({"device": ev["device"], "user": ev["user"],
+                                  "seq": ev["seq"], "reason": "stop_bez_start"})
+            else:
+                if ev["act"] != current.act:              # S7: zamykamy, ale z uwaga
+                    current.notes.append("inna_aktywnosc")
+                current.end_seq, current.end_ts = ev["seq"], ev["ts"]
+                current.state = "zamknieta"
+                del open_by_finger[finger]
+
+        elif ev["action"] == ENROLL and current is not None:   # S5: pod tym ID nowa osoba
+            _abandon(current, ev, "przerwana_enroll")
             del open_by_finger[finger]
 
     return sessions, anomalies

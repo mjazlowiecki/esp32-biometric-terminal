@@ -23,6 +23,13 @@ class Session:
             return None
         return self.end_ts - self.start_ts
 
+FLAG_TIME_SYNCED = 0x01  # bit0 pola 'flags': znacznik czasu z zegara uznanego za zsynchronizowany
+
+def _note(session, code):
+    """Dopisz uwage, jesli jej jeszcze nie ma (np. oba znaczniki niepewne -> jedna uwaga)."""
+    if code not in session.notes:
+        session.notes.append(code)
+
 def _abandon(session, ev, reason):
     """Sesja przerwana bez STOP: zapamietaj zdarzenie, ktore ja przerwalo; czas nieliczony."""
     session.end_seq, session.end_ts = ev["seq"], ev["ts"]
@@ -47,6 +54,8 @@ def build_sessions(events):
             s = Session(ev["device"], ev["user"], ev["act"], ev["seq"], ev["ts"])
             sessions.append(s)
             open_by_finger[finger] = s
+            if not (ev["flags"] & FLAG_TIME_SYNCED):          # S9: niepewny czas poczatku
+                _note(s, "czas_niepewny")
 
         elif ev["action"] == STOP:
             if current is None:                           # S6: nie ma czego zamknac
@@ -54,9 +63,13 @@ def build_sessions(events):
                                   "seq": ev["seq"], "reason": "stop_bez_start"})
             else:
                 if ev["act"] != current.act:              # S7: zamykamy, ale z uwaga
-                    current.notes.append("inna_aktywnosc")
+                    _note(current, "inna_aktywnosc")
                 current.end_seq, current.end_ts = ev["seq"], ev["ts"]
                 current.state = "zamknieta"
+                if not (ev["flags"] & FLAG_TIME_SYNCED):  # S9: niepewny czas konca
+                    _note(current, "czas_niepewny")
+                if current.end_ts < current.start_ts:     # S8: skok zegara do tylu
+                    _note(current, "ujemny_czas")
                 del open_by_finger[finger]
 
         elif ev["action"] == ENROLL and current is not None:   # S5: pod tym ID nowa osoba

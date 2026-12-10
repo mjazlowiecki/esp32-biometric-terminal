@@ -77,6 +77,8 @@ def scenario(demo, today):
     demo.session(DEV_B, 1, 1, t + timedelta(minutes=30), 30)
     # Niepewny czas (np. RTC po utracie baterii): jedna sesja z flags=0
     demo.session(DEV_A, 1, 1, datetime.combine(workdays[-4], time(17, 0)), 45, flags=0)
+    # STOP bez START: Celina wybiera STOP przed rozpoczeciem dnia (brak otwartej sesji)
+    demo.add(DEV_B, 1, 1, STOP, datetime.combine(workdays[-1], time(7, 30)))
     # Palec bez przypisanej osoby (nowa osoba, administrator jeszcze nie przypisal)
     demo.session(DEV_A, 3, 1, datetime.combine(workdays[-1], time(9, 0)), 120)
 

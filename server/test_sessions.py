@@ -49,8 +49,8 @@ def test_s5_enroll_porzuca_otwarta_sesje():
 def test_s6_stop_bez_start_to_anomalia():
     sessions, anomalies = build_sessions([ev(1, STOP)])
     assert sessions == []
-    assert anomalies == [{"device": "d1", "user": 2, "seq": 1, "reason": "stop_bez_start"}]
-
+    assert anomalies == [{"device": "d1", "user": 2, "seq": 1, "ts": 1060, "act": 1,
+                          "reason": "stop_bez_start"}]
 
 def test_s7_stop_innej_aktywnosci_zamyka_z_uwaga():
     sessions, _ = build_sessions([ev(1, START, act=1), ev(2, STOP, act=2)])

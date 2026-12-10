@@ -61,7 +61,8 @@ def build_sessions(events):
         elif ev["action"] == STOP:
             if current is None:                           # S6: nie ma czego zamknac
                 anomalies.append({"device": ev["device"], "user": ev["user"],
-                                  "seq": ev["seq"], "reason": "stop_bez_start"})
+                                  "seq": ev["seq"], "ts": ev["ts"], "act": ev["act"],
+                                  "reason": "stop_bez_start"})
             else:
                 if ev["act"] != current.act:              # S7: zamykamy, ale z uwaga
                     _note(current, "inna_aktywnosc")

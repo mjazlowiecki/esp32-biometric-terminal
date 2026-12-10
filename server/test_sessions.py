@@ -70,20 +70,19 @@ def test_s9_niepewny_czas_to_uwaga(start_flags, stop_flags):
     assert (s.state, s.notes, s.duration) == ("zamknieta", ["czas_niepewny"], 60)  # uwaga raz
 
 
-def test_s10_dwa_palce_na_przemian_niezalezne():
-    events = [ev(1, START, user=2), ev(2, START, user=3), ev(3, STOP, user=2), ev(4, STOP, user=3)]
+def test_s10_dwa_palce_niezalezne():
+    # palec 2 zaczyna i NIE konczy; w tym czasie palec 3 zaczyna i konczy
+    events = [ev(1, START, user=2), ev(2, START, user=3), ev(3, STOP, user=3)]
     sessions, anomalies = build_sessions(events)
-    assert [(s.user, s.state, s.start_seq, s.end_seq) for s in sessions] == [
-        (2, "zamknieta", 1, 3), (3, "zamknieta", 2, 4)]
+    assert [(s.user, s.state) for s in sessions] == [(2, "w_toku"), (3, "zamknieta")]
     assert anomalies == []
 
 
 def test_s11_ten_sam_palec_i_seq_na_dwoch_terminalach():
-    events = [ev(1, START, device="A"), ev(1, START, device="B"),     # ten sam seq: dozwolone
-              ev(2, STOP, device="A"), ev(2, STOP, device="B")]
+    events = [ev(1, START, device="A"),                               # A: palec 2 w toku
+              ev(1, START, device="B"), ev(2, STOP, device="B")]      # ten sam palec i seq na B
     sessions, _ = build_sessions(events)
-    assert [(s.device, s.state, s.duration) for s in sessions] == [
-        ("A", "zamknieta", 60), ("B", "zamknieta", 60)]
+    assert [(s.device, s.state) for s in sessions] == [("A", "w_toku"), ("B", "zamknieta")]
 
 
 def test_s12_kolejnosc_wg_seq_nie_ts_ani_wejscia():

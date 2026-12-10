@@ -77,3 +77,18 @@ def build_sessions(events):
             del open_by_finger[finger]
 
     return sessions, anomalies
+
+def check_limits(sessions, limits):
+    """Dopisuje uwagi 'za_krotka' / 'za_dluga' wg limitow aktywnosci.
+
+    limits: {act: (min_min, max_min)} z tabeli activities; 0 = bez limitu.
+    Dotyczy tylko sesji z policzonym czasem (duration nie None).
+    """
+    for s in sessions:
+        if s.duration is None or s.act not in limits:     # bez czasu albo aktywnosc spoza tabeli
+            continue
+        min_min, max_min = limits[s.act]
+        if min_min and s.duration < min_min * 60:
+            _note(s, "za_krotka")
+        if max_min and s.duration > max_min * 60:
+            _note(s, "za_dluga")

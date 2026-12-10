@@ -1,4 +1,4 @@
-from sessions import Session, build_sessions, START, STOP, ENROLL
+from sessions import Session, build_sessions, check_limits, START, STOP, ENROLL
 import pytest
 
 
@@ -91,3 +91,31 @@ def test_s12_kolejnosc_wg_seq_nie_ts_ani_wejscia():
     sessions, anomalies = build_sessions(events)
     assert anomalies == []
     assert [(s.start_seq, s.end_seq, s.duration) for s in sessions] == [(1, 2, 60), (3, 4, 60)]
+
+LIMITS = {1: (0, 0), 3: (0, 15), 4: (45, 0)}   # Praca bez limitow, Przerwa max 15, Nauka min 45
+
+
+def closed_session(act, minutes):
+    """Jedna zamknieta sesja danej aktywnosci, trwajaca podana liczbe minut."""
+    sessions, _ = build_sessions([ev(1, START, act=act, ts=0), ev(2, STOP, act=act, ts=minutes * 60)])
+    return sessions
+
+
+@pytest.mark.parametrize("act, minutes, expected", [
+    (3, 16, ["za_dluga"]),    # Przerwa ponad limit
+    (3, 15, []),              # Przerwa rowno w limicie - w porzadku
+    (4, 44, ["za_krotka"]),   # Nauka ponizej minimum
+    (4, 45, []),              # Nauka rowno minimum - w porzadku
+    (1, 600, []),             # Praca: 0 = bez limitu
+    (99, 600, []),            # aktywnosc spoza tabeli: bez uwag o limitach
+])
+def test_s13_limity_aktywnosci(act, minutes, expected):
+    sessions = closed_session(act, minutes)
+    check_limits(sessions, LIMITS)
+    assert sessions[0].notes == expected
+
+
+def test_s13_limity_nie_dotycza_sesji_bez_czasu():
+    sessions, _ = build_sessions([ev(1, START, act=3)])   # Przerwa w toku
+    check_limits(sessions, LIMITS)
+    assert sessions[0].notes == []

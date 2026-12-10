@@ -112,3 +112,19 @@ def assign_persons(sessions, fingers):
             if from_seq > s.start_seq:
                 break                       # ten i kolejne wpisy sa pozniejsze niz sesja
             s.person_id = person_id         # na razie ostatni pasujacy wpis
+
+def summarize(sessions, start_ts, end_ts):
+    """Sumy czasu [s] wg (osoba, aktywnosc) dla sesji zamknietych z policzonym czasem,
+    rozpoczetych w przedziale polotwartym [start_ts, end_ts).
+
+    Klucz osoby: ("osoba", person_id) albo ("palec", device, user) dla nieprzypisanych.
+    Zwraca slownik {(klucz_osoby, act): sekundy}.
+    """
+    totals = {}
+    for s in sessions:
+        if s.duration is None or not (start_ts <= s.start_ts < end_ts):
+            continue                                    # bez czasu albo poza okresem [od, do)
+        who = ("osoba", s.person_id) if s.person_id is not None else ("palec", s.device, s.user)
+        key = (who, s.act)
+        totals[key] = totals.get(key, 0) + s.duration
+    return totals

@@ -1,4 +1,4 @@
-from sessions import Session, build_sessions, check_limits, assign_persons, START, STOP, ENROLL
+from sessions import Session, build_sessions, check_limits, assign_persons, START, STOP, ENROLL, summarize
 import pytest
 
 
@@ -139,3 +139,46 @@ def test_p_osoba_wg_from_seq(device, user, start_seq, expected):
     s = Session(device, user, 1, start_seq, 0)   # act=1, start_ts=0 - tu bez znaczenia
     assign_persons([s], FINGERS)
     assert s.person_id == expected
+
+def ses(start_ts, minutes, act=1, person=10, state="zamknieta", device="d1", user=2):
+    """Gotowa sesja do testow zestawien (bez build_sessions)."""
+    return Session(device, user, act, 1, start_ts, end_seq=2, end_ts=start_ts + minutes * 60,
+                   state=state, person_id=person)
+
+
+def test_z1_sumuje_sesje_tej_samej_osoby_i_aktywnosci():
+    total = summarize([ses(1000, 30), ses(5000, 45)], 0, 10_000)
+    assert total == {(("osoba", 10), 1): 75 * 60}
+
+
+def test_z2_pomija_porzucone_w_toku_i_ujemne():
+    sessions = [ses(1000, 10),                          # liczona
+                ses(2000, 60, state="porzucona"),
+                ses(3000, 60, state="w_toku"),
+                ses(4000, -5)]                          # zamknieta, ale ujemny czas
+    assert summarize(sessions, 0, 10_000) == {(("osoba", 10), 1): 600}
+
+
+@pytest.mark.parametrize("start, counted", [
+    (999, False),    # przed poczatkiem okresu
+    (1000, True),    # dokladnie na poczatku - wchodzi
+    (1999, True),
+    (2000, False),   # dokladnie na koncu - juz nie (przedzial [od, do))
+])
+def test_z3_granice_okresu(start, counted):
+    total = summarize([ses(start, 10)], 1000, 2000)
+    assert total == ({(("osoba", 10), 1): 600} if counted else {})
+
+
+def test_z4_nieprzypisany_palec_osobno_wg_terminala_i_numeru():
+    sessions = [ses(1000, 10, person=None, device="d1", user=3),
+                ses(2000, 20, person=None, device="d2", user=3)]
+    assert summarize(sessions, 0, 10_000) == {
+        (("palec", "d1", 3), 1): 600, (("palec", "d2", 3), 1): 1200}
+
+
+def test_z5_rozne_osoby_i_aktywnosci_osobno():
+    sessions = [ses(1000, 10, act=1, person=10), ses(2000, 20, act=3, person=10),
+                ses(3000, 30, act=1, person=11)]
+    assert summarize(sessions, 0, 10_000) == {
+        (("osoba", 10), 1): 600, (("osoba", 10), 3): 1200, (("osoba", 11), 1): 1800}

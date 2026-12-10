@@ -6,7 +6,7 @@ from datetime import date, datetime, time, timedelta
 from flask import Flask, g, render_template, request
 
 import db
-from sessions import assign_persons, build_sessions, check_limits, summarize
+from sessions import Session, assign_persons, build_sessions, check_limits, summarize
 
 DB_PATH = os.environ.get("DB_PATH", "server/events.db")
 
@@ -29,7 +29,27 @@ def close_db(exc):
         conn.close()
 
 ACTIONS = {1: "START", 2: "STOP", 3: "ENROLL"}
+NOTES = {  # kody z sessions.py -> opis 
+    "przerwana_startem": "porzucona: nowy START bez STOP (czas nieliczony)",
+    "przerwana_enroll": "porzucona: ENROLL w trakcie (czas nieliczony)",
+    "stop_bez_start": "STOP bez START (brak sesji)",
+    "inna_aktywnosc": "STOP z inna aktywnoscia niz START",
+    "ujemny_czas": "STOP wczesniej niz START (czas nieliczony)",
+    "czas_niepewny": "niepewny czas (zegar terminala niezsynchronizowany)",
+    "za_krotka": "krotsza niz minimum aktywnosci",
+    "za_dluga": "dluzsza niz maksimum aktywnosci",
+}
 
+
+def who_label(person_id, device, user, persons):
+    """Osoba z tabeli persons albo nieprzypisany palec konkretnego terminala"""
+    if person_id is not None:
+        return persons.get(person_id, f"osoba #{person_id}")
+    return f"nieprzypisany palec: {device} / ID {user}"
+
+
+def act_label(act, acts):
+    return acts[act]["name"] if act in acts else f"nieznana ({act})"
 
 @app.template_filter("czas")
 def czas(ts):
@@ -101,11 +121,25 @@ def raport():
     rows = []
     for (who, act), seconds in totals.items():
         if who[0] == "osoba":
-            name = persons.get(who[1], f"osoba #{who[1]}")
+            name = who_label(who[1], None, None, persons)
         else:
-            name = f"nieprzypisany palec: {who[1]} / ID {who[2]}"
-        act_name = acts[act]["name"] if act in acts else f"nieznana ({act})"
-        rows.append({"who": name, "act": act_name, "seconds": seconds})
+            name = who_label(None, who[1], who[2], persons)
+        rows.append({"who": name, "act": act_label(act, acts), "seconds": seconds})
     rows.sort(key=lambda r: (r["who"], r["act"]))
 
-    return render_template("raport.html", od=od, do=do, error=error, rows=rows)
+    # anomalia jako "pusta sesja" tylko do wyswietlenia: ta sama funkcja ustali osobe
+    ghosts = [Session(a["device"], a["user"], a["act"], a["seq"], a["ts"],
+                      state="anomalia", notes=[a["reason"]]) for a in anomalies]
+    assign_persons(ghosts, fingers)
+
+    issues = []
+    for s in sessions + ghosts:
+        if s.notes and start_ts <= s.start_ts < end_ts:
+            issues.append({"ts": s.start_ts,
+                           "who": who_label(s.person_id, s.device, s.user, persons),
+                           "act": act_label(s.act, acts),
+                           "seconds": s.duration,
+                           "notes": [NOTES.get(n, n) for n in s.notes]})
+    issues.sort(key=lambda r: r["ts"])
+
+    return render_template("raport.html", od=od, do=do, error=error, rows=rows, issues=issues)

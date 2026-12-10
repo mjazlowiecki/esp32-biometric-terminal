@@ -30,5 +30,19 @@
     <tr><td colspan="3">brak zamknietych sesji w tym okresie</td></tr>
     {% endfor %}
   </table>
+    <h2>Do wyjasnienia</h2>
+  <p>Sesje z uwagami i zdarzenia bez pary, rozpoczete w tym samym okresie. Czas "-" = niewliczony do sum.</p>
+  <table>
+    <tr><th>Poczatek</th><th>Osoba</th><th>Aktywnosc</th><th>Czas [h:mm]</th><th>Uwagi</th></tr>
+    {% for r in issues %}
+    <tr>
+      <td>{{ r.ts | czas }}</td><td>{{ r.who }}</td><td>{{ r.act }}</td>
+      <td class="num">{% if r.seconds is not none %}{{ r.seconds | hm }}{% else %}-{% endif %}</td>
+      <td>{{ r.notes | join("; ") }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">brak</td></tr>
+    {% endfor %}
+  </table>
 </body>
 </html>

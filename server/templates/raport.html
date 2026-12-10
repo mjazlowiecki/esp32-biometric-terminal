@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Terminal IoT - raport</title>
+  <style>
+    table { border-collapse: collapse; margin-bottom: 1.5em; }
+    th, td { border: 1px solid #999; padding: 2px 8px; }
+    td.num { text-align: right; }
+    .err { color: #b00; }
+  </style>
+</head>
+<body>
+  <p><a href="/">Przeglad</a> | <b>Raport</b></p>
+  <h1>Raport czasu aktywnosci</h1>
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+
+  <form method="get">
+    od <input type="date" name="od" value="{{ od.isoformat() }}">
+    do <input type="date" name="do" value="{{ do.isoformat() }}">
+    <button>Pokaz</button>
+  </form>
+  <p>Sesje zamkniete rozpoczete od {{ od }} do {{ do }} wlacznie. Sesje porzucone i trwajace nie sa liczone.</p>
+
+  <table>
+    <tr><th>Osoba</th><th>Aktywnosc</th><th>Czas [h:mm]</th></tr>
+    {% for r in rows %}
+    <tr><td>{{ r.who }}</td><td>{{ r.act }}</td><td class="num">{{ r.seconds | hm }}</td></tr>
+    {% else %}
+    <tr><td colspan="3">brak zamknietych sesji w tym okresie</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

@@ -1,11 +1,12 @@
-"""Dashboard terminali IoT ta sama baza SQLite co terminal_server.py"""
+"""Dashboard terminali IoT Flask, ta sama baza SQLite co terminal_server.py."""
 import os
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
 
-from flask import Flask, g, render_template
+from flask import Flask, g, render_template, request
 
 import db
+from sessions import assign_persons, build_sessions, check_limits, summarize
 
 DB_PATH = os.environ.get("DB_PATH", "server/events.db")
 
@@ -41,6 +42,31 @@ def czas_iso(s):
     """Tekst ISO z UTC (terminals.changed_at) -> czas lokalny serwera"""
     return datetime.fromisoformat(s).astimezone().strftime("%Y-%m-%d %H:%M:%S")
 
+def parse_period(args):
+    """?od=RRRR-MM-DD&do=RRRR-MM-DD (daty wlacznie) -> (od, do, komunikat_bledu).
+    Brak dat -> ostatnie 7 dni; zla data -> ostatnie 7 dni + komunikat (strona nie pada)."""
+    today = date.today()
+    default = (today - timedelta(days=6), today)
+    try:
+        od = date.fromisoformat(args["od"]) if args.get("od") else default[0]
+        do = date.fromisoformat(args["do"]) if args.get("do") else default[1]
+    except ValueError:
+        return default[0], default[1], "Niepoprawna data - pokazano ostatnie 7 dni."
+    if od > do:
+        od, do = do, od                     # zamienione daty: uprzejmie poprawiamy
+    return od, do, None
+
+
+def local_midnight_ts(d):
+    """Polnoc dnia d w strefie lokalnej serwera -> sekundy UTC (jak pole ts)"""
+    return int(datetime.combine(d, time.min).timestamp())
+
+
+@app.template_filter("hm")
+def hm(seconds):
+    """Sekundy -> 'h:mm', np. 4500 -> '1:15'"""
+    h, rest = divmod(int(seconds), 3600)
+    return f"{h}:{rest // 60:02d}"
 
 @app.route("/")
 def index():
@@ -54,3 +80,32 @@ def index():
         "FROM events e LEFT JOIN activities a ON a.id = e.act "
         "ORDER BY e.received_at DESC, e.seq DESC LIMIT 20").fetchall()
     return render_template("index.html", terminals=terminals, events=events, actions=ACTIONS)
+
+@app.route("/raport")
+def raport():
+    od, do, error = parse_period(request.args)
+    start_ts = local_midnight_ts(od)
+    end_ts = local_midnight_ts(do + timedelta(days=1))   # daty wlacznie -> przedzial [od, do+1)
+
+    conn = get_db()
+    events = conn.execute("SELECT device, seq, ts, user, act, action, flags FROM events").fetchall()
+    acts = {r["id"]: r for r in conn.execute("SELECT id, name, min_min, max_min FROM activities")}
+    fingers = conn.execute("SELECT device, finger_id, from_seq, person_id FROM fingers").fetchall()
+    persons = {r["id"]: r["name"] for r in conn.execute("SELECT id, name FROM persons")}
+
+    sessions, anomalies = build_sessions(events)
+    check_limits(sessions, {a: (r["min_min"], r["max_min"]) for a, r in acts.items()})
+    assign_persons(sessions, fingers)
+    totals = summarize(sessions, start_ts, end_ts)
+
+    rows = []
+    for (who, act), seconds in totals.items():
+        if who[0] == "osoba":
+            name = persons.get(who[1], f"osoba #{who[1]}")
+        else:
+            name = f"nieprzypisany palec: {who[1]} / ID {who[2]}"
+        act_name = acts[act]["name"] if act in acts else f"nieznana ({act})"
+        rows.append({"who": name, "act": act_name, "seconds": seconds})
+    rows.sort(key=lambda r: (r["who"], r["act"]))
+
+    return render_template("raport.html", od=od, do=do, error=error, rows=rows)

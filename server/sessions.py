@@ -15,6 +15,7 @@ class Session:
     end_ts: int | None = None
     state: str = "w_toku"        # 'zamknieta' / 'w_toku' / 'porzucona'
     notes: list = field(default_factory=list)  # uwagi, np. 'czas niepewny'
+    person_id: int | None = None  # osoba wg fingers (assign_persons); None = palec nieprzypisany
 
     @property
     def duration(self):
@@ -92,3 +93,22 @@ def check_limits(sessions, limits):
             _note(s, "za_krotka")
         if max_min and s.duration > max_min * 60:
             _note(s, "za_dluga")
+
+def assign_persons(sessions, fingers):
+    """Ustawia s.person_id wg wpisu fingers z najwiekszym from_seq <= s.start_seq
+    (ten sam terminal i numer palca). Brak takiego wpisu -> None (palec nieprzypisany).
+
+    fingers: wiersze z kolumnami device, finger_id, from_seq, person_id (kolejnosc dowolna).
+    """
+    index = {}  # (device, finger_id) -> [(from_seq, person_id), ...]
+    for f in fingers:
+        index.setdefault((f["device"], f["finger_id"]), []).append((f["from_seq"], f["person_id"]))
+    for entries in index.values():
+        entries.sort()                      # rosnaco wg from_seq (krotki porownywane od pierwszego pola)
+
+    for s in sessions:
+        s.person_id = None
+        for from_seq, person_id in index.get((s.device, s.user), []):
+            if from_seq > s.start_seq:
+                break                       # ten i kolejne wpisy sa pozniejsze niz sesja
+            s.person_id = person_id         # na razie ostatni pasujacy wpis

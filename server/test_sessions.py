@@ -1,4 +1,4 @@
-from sessions import Session, build_sessions, check_limits, START, STOP, ENROLL
+from sessions import Session, build_sessions, check_limits, assign_persons, START, STOP, ENROLL
 import pytest
 
 
@@ -119,3 +119,23 @@ def test_s13_limity_nie_dotycza_sesji_bez_czasu():
     sessions, _ = build_sessions([ev(1, START, act=3)])   # Przerwa w toku
     check_limits(sessions, LIMITS)
     assert sessions[0].notes == []
+
+FINGERS = [  # celowo nie po kolei - funkcja ma sama uporzadkowac
+    {"device": "d1", "finger_id": 2, "from_seq": 120, "person_id": 11},  # Bartek od ENROLL #120
+    {"device": "d2", "finger_id": 2, "from_seq": 0,   "person_id": 12},  # inny terminal, od poczatku
+    {"device": "d1", "finger_id": 2, "from_seq": 5,   "person_id": 10},  # Ania od ENROLL #5
+]
+
+
+@pytest.mark.parametrize("device, user, start_seq, expected", [
+    ("d1", 2, 87, 10),     # P1: miedzy wpisami -> Ania
+    ("d1", 2, 130, 11),    # P2: po ponownym uzyciu numeru palca -> Bartek
+    ("d1", 2, 120, 11),    # P3: granica from_seq == seq -> juz nowy wpis
+    ("d1", 2, 3, None),    # P4: przed pierwszym wpisem -> nieprzypisany
+    ("d2", 2, 50, 12),     # P5: ten sam numer palca na innym terminalu
+    ("d1", 3, 50, None),   # P6: palec bez zadnego wpisu
+])
+def test_p_osoba_wg_from_seq(device, user, start_seq, expected):
+    s = Session(device, user, 1, start_seq, 0)   # act=1, start_ts=0 - tu bez znaczenia
+    assign_persons([s], FINGERS)
+    assert s.person_id == expected

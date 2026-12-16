@@ -25,6 +25,8 @@ static const char *TAG = "ui";
 
 #define UI_ADMIN_TIMEOUT_MS 10000
 #define UI_ADMIN_ID         0 // admin - czyli pierwszy zarejestrowany palec
+
+#define UI_BAD_IMAGE_LIMIT 3 // tyle zlych odczytow z rzedu (~1,5 s), zanim pokazemy komunikat
 typedef enum
 {
     UI_MAIN,        // ekran glowny: zegar, status, "Przyloz palec"
@@ -51,6 +53,8 @@ static char s_msg1[UI_LINE_LEN];
 static char s_msg2[UI_LINE_LEN];
 
 static bool s_confirm_yes; // w ekranie CONFIRM czy zaznaczone TAK?
+
+static uint8_t s_bad_images; // zle odczyty z rzedu przy wciaz przylozonym palcu
 
 static void ui_enter(ui_state_t state)
 {
@@ -456,9 +460,10 @@ static void ui_draw(void)
 
 typedef enum
 {
-    FINGER_NONE,     // brak palca, czujnik nieuzbrojony albo blad czytnika
-    FINGER_MATCH,    // rozpoznano, numer w *id
-    FINGER_NO_MATCH, // palca nie ma w bazie
+    FINGER_NONE,      // brak palca, czujnik nieuzbrojony albo blad czytnika
+    FINGER_MATCH,     // rozpoznano, numer w *id
+    FINGER_NO_MATCH,  // palca nie ma w bazie
+    FINGER_BAD_IMAGE, // palec przylozony, obraz nieczytelny
 } finger_t;
 
 // sprawdzenie czujnika: uzbrajanie + identyfikacja + jedn. log bledow
@@ -500,6 +505,8 @@ static finger_t finger_poll(uint16_t *id)
             return FINGER_NO_MATCH;
         case FP_ID_NO_FINGER:
             break;
+        case FP_ID_BAD_IMAGE:
+            return FINGER_BAD_IMAGE;
     }
     return FINGER_NONE;
 }
@@ -507,7 +514,13 @@ static finger_t finger_poll(uint16_t *id)
 static void main_check_finger(void)
 {
     uint16_t id;
-    switch (finger_poll(&id))
+    finger_t f = finger_poll(&id);
+    if (f != FINGER_BAD_IMAGE)
+    {
+        s_bad_images = 0; // seria przerwana: dopasowanie, odrzucenie albo zdjety palec
+    }
+
+    switch (f)
     {
         case FINGER_MATCH:
             s_user_id = id;
@@ -519,11 +532,18 @@ static void main_check_finger(void)
             indicate_error();
             ui_message("Nie rozpoznano", "Sprobuj ponownie");
             break;
+        case FINGER_BAD_IMAGE:
+            if (++s_bad_images >= UI_BAD_IMAGE_LIMIT)
+            {
+                s_bad_images = 0;
+                indicate_error();
+                ui_message("Zly odczyt palca", "Przyloz ponownie");
+            }
+            break; // ponizej limitu: cicho probujemy dalej, palec wciaz lezy
         case FINGER_NONE:
             break;
     }
 }
-
 // rysuj natychmiast - dla operacji blokujacych petle - nie ui_tick()
 static void ui_show_now(const char *line1, const char *line2)
 {
@@ -594,6 +614,9 @@ static void enroll_run(void)
             ui_message("Palec juz w bazie", line);
             break;
         }
+        case FP_ERR_BAD_IMAGE:
+            ui_message("Zly odczyt palca", "Sprobuj ponownie");
+            break;
         default:
             ui_message("Blad rejestracji", "Sprawdz czytnik");
             break;
@@ -649,6 +672,8 @@ static void admin_check_finger(void)
             break;
         case FINGER_NONE:
             break;
+        case FINGER_BAD_IMAGE:
+            break; // probujemy dalej - do konca czasu na palec
     }
 }
 
@@ -676,6 +701,8 @@ static void del_check_finger(void)
             break;
         case FINGER_NONE:
             break;
+        case FINGER_BAD_IMAGE:
+            break; // probujemy dalej - do konca czasu na palec
     }
 }
 

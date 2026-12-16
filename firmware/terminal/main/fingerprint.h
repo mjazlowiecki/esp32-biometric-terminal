@@ -15,8 +15,12 @@ typedef enum
 typedef enum {
     FP_ID_NO_FINGER,    // nikt nie przylozyl palca
     FP_ID_MATCH,        // rozpoznano: wynik w *id i *score
-    FP_ID_NO_MATCH      //brak w bazie
+    FP_ID_NO_MATCH,     //brak w bazie
+    FP_ID_BAD_IMAGE,    // palec przylozony, ale obraz nieczytelny - przyloz ponownie
 } fp_id_result_t;
+
+// zly obraz palca (GenChar 0x06 / 0x07 / 0x15) - to nie awaria czytnika
+#define FP_ERR_BAD_IMAGE ESP_ERR_INVALID_SIZE
 
 //proba identyfikacji 1:N
 //return - czy komuniakcja sie udala

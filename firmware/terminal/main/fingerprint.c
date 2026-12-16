@@ -49,6 +49,9 @@ static const char *TAG = "fp";
 #define FP_CONF_NOT_SAME_FINGER 0x0A // RegModel: pliki cech z roznych palcow (str. 15)
 #define FP_CONF_NOT_FOUND       0x09 // search -> brak szablonu w bazie (str 20 z dokumentacji)
 #define FP_CONF_DELETE_FAIL     0x10 // DeletChar: nie udalo sie usunac (str. 18)
+#define FP_CONF_IMAGE_MESSY     0x06 // GenChar: obraz nieuporzadkowany (str. 15)
+#define FP_CONF_FEW_FEATURES    0x07 // GenChar: za malo punktow / za maly obraz
+#define FP_CONF_NO_VALID_IMAGE  0x15 // GenChar: brak poprawnego obrazu w buforze
 
 // baza szablonow -str. 1: pojemnosc 1000; str. 21: tablica indeksow
 #define FP_INDEX_PAGES    4  // 4 strony x 256 = 1024 >= 1000
@@ -308,12 +311,17 @@ static esp_err_t fp_gen_char(uint8_t buffer_id)
     const uint8_t cmd[] = {FP_CMD_GEN_CHAR, buffer_id};
     uint8_t conf;
     ESP_RETURN_ON_ERROR(fp_transact(cmd, sizeof(cmd), &conf, NULL, 0), TAG, "GenChar");
+
+    if (conf == FP_CONF_IMAGE_MESSY || conf == FP_CONF_FEW_FEATURES ||
+        conf == FP_CONF_NO_VALID_IMAGE)
+    {
+        ESP_LOGD(TAG, "GenChar(%u): zly obraz, kod 0x%02X", buffer_id, conf);
+        return FP_ERR_BAD_IMAGE; // bez glosnego logu - to zwykla sytuacja, nie blad
+    }
     ESP_RETURN_ON_FALSE(conf == FP_CONF_OK, ESP_FAIL, TAG, "GenChar(%u): kod 0x%02X", buffer_id,
                         conf);
-
     return ESP_OK;
 }
-
 static esp_err_t fp_reg_model(void)
 {
     const uint8_t cmd[] = {FP_CMD_REG_MODEL}; // str. 15
@@ -428,8 +436,13 @@ esp_err_t fp_identify(fp_id_result_t *result, uint16_t *id, uint16_t *score)
     {
         return err;
     }
-    ESP_RETURN_ON_ERROR(fp_gen_char(1), TAG, "cechy palca");
-
+    err = fp_gen_char(1);
+    if (err == FP_ERR_BAD_IMAGE)
+    {
+        *result = FP_ID_BAD_IMAGE; // komunikacja OK, tylko obraz zly
+        return ESP_OK;
+    }
+    ESP_RETURN_ON_ERROR(err, TAG, "cechy palca");
     bool found;
     ESP_RETURN_ON_ERROR(fp_search(1, &found, id, score), TAG, "Search");
     *result = found ? FP_ID_MATCH : FP_ID_NO_MATCH;

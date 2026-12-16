@@ -29,7 +29,16 @@ esp_err_t fp_init(void);
 
 esp_err_t fp_template_count(uint16_t *count);
 esp_err_t fp_capture(void);
+
+// usuniecie wzorca z pamieci czytnika (DeletChar, N = 1):
+//   ESP_OK              - usunieto (miejsce wolne dla kolejnej rejestracji)
+//   ESP_ERR_INVALID_ARG - id poza zakresem bazy
+//   ESP_FAIL            - czytnik odmowil (kod 0x10 lub inny)
+//   inne                - blad komunikacji z czytnikiem
+esp_err_t fp_delete(uint16_t id);
 esp_err_t fp_find_free_id(uint16_t *id);
+
+
 
 // rej. nowego palca -zwraca:
 //   ESP_OK                - zapisano, numer w *out_id

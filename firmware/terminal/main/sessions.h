@@ -24,3 +24,6 @@ esp_err_t sessions_start(uint16_t user_id, uint16_t activity_id);
 
 // zapisuje w dzienniku- ze pod user_id zarejestrowano nowa osobe
 esp_err_t sessions_enroll(uint16_t user_id);
+
+// wzorzec user_id usunieto z czytnika - zapis DELETE (porzuca otwarta sesje)
+esp_err_t sessions_delete(uint16_t user_id);

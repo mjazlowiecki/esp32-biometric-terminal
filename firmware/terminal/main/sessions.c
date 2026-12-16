@@ -30,9 +30,10 @@ static void apply(const event_record_t *rec)
     {
         s->activity_id = 0;
     }
-    else if (rec->action == EVENT_ACTION_ENROLL)
+    else if (rec->action == EVENT_ACTION_ENROLL || rec->action == EVENT_ACTION_DELETE)
     {
-        s->activity_id = 0; // nowa osoba pod tym numerem nie dziedziczy cudzej sesji
+        s->activity_id = 0; // ENROLL: nowa osoba nie dziedziczy cudzej sesji
+                            // DELETE: osoby juz nie ma - jej sesja zostaje porzucona
     }
 }
 
@@ -127,5 +128,24 @@ esp_err_t sessions_enroll(uint16_t user_id)
     apply(&rec);
 
     ESP_LOGI(TAG, "ENROLL #%lu: ID %u", (unsigned long)rec.seq, user_id);
+    return ESP_OK;
+}
+
+esp_err_t sessions_delete(uint16_t user_id)
+{
+    ESP_RETURN_ON_FALSE(user_id < FP_CAPACITY, ESP_ERR_INVALID_ARG, TAG, "zle ID %u", user_id);
+
+    if (s_sessions[user_id].activity_id != 0)
+    {
+        ESP_LOGW(TAG, "ID %u mial otwarta sesje (akt %u) - zostaje porzucona", user_id,
+                 s_sessions[user_id].activity_id);
+    }
+
+    event_record_t rec;
+    ESP_RETURN_ON_ERROR(event_store_append(user_id, 0, EVENT_ACTION_DELETE, &rec), TAG,
+                        "zapis DELETE");
+    apply(&rec);
+
+    ESP_LOGI(TAG, "DELETE #%lu: ID %u", (unsigned long)rec.seq, user_id);
     return ESP_OK;
 }

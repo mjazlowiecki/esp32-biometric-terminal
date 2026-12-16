@@ -39,6 +39,7 @@ static const char *TAG = "fp";
 #define FP_CMD_SEARCH       0x04
 #define FP_CMD_REG_MODEL    0x05
 #define FP_CMD_STORE        0x06
+#define FP_CMD_DELETE       0x0C
 #define FP_CMD_TEMPLATE_NUM 0x1D
 #define FP_CMD_READ_INDEX   0x1F
 
@@ -47,6 +48,7 @@ static const char *TAG = "fp";
 #define FP_CONF_NO_FINGER       0x02
 #define FP_CONF_NOT_SAME_FINGER 0x0A // RegModel: pliki cech z roznych palcow (str. 15)
 #define FP_CONF_NOT_FOUND       0x09 // search -> brak szablonu w bazie (str 20 z dokumentacji)
+#define FP_CONF_DELETE_FAIL     0x10 // DeletChar: nie udalo sie usunac (str. 18)
 
 // baza szablonow -str. 1: pojemnosc 1000; str. 21: tablica indeksow
 #define FP_INDEX_PAGES    4  // 4 strony x 256 = 1024 >= 1000
@@ -259,6 +261,21 @@ esp_err_t fp_find_free_id(uint16_t *id)
         }
     }
     return ESP_ERR_NOT_FOUND;
+}
+
+esp_err_t fp_delete(uint16_t id)
+{
+    // id przychodzi z zewnatrz (UI, w przyszlosci serwer) - sprawdzamy jak dane wejsciowe
+    ESP_RETURN_ON_FALSE(id < FP_CAPACITY, ESP_ERR_INVALID_ARG, TAG, "DeletChar: zle ID %u", id);
+
+    const uint8_t cmd[] = {FP_CMD_DELETE, id >> 8, id & 0xFF, 0x00, 0x01}; // N = 1
+    uint8_t conf;
+    ESP_RETURN_ON_ERROR(fp_transact(cmd, sizeof(cmd), &conf, NULL, 0), TAG, "DeletChar");
+    ESP_RETURN_ON_FALSE(conf != FP_CONF_DELETE_FAIL, ESP_FAIL, TAG,
+                        "DeletChar (ID %u): czytnik nie usunal wzorca", id);
+    ESP_RETURN_ON_FALSE(conf == FP_CONF_OK, ESP_FAIL, TAG, "DeletChar (ID %u): kod 0x%02X", id,
+                        conf);
+    return ESP_OK;
 }
 
 static esp_err_t fp_wait_finger(bool present, uint32_t timeout_ms)

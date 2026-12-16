@@ -27,12 +27,15 @@ static const char *TAG = "ui";
 #define UI_ADMIN_ID         0 // admin - czyli pierwszy zarejestrowany palec
 typedef enum
 {
-    UI_MAIN,    // ekran glowny: zegar, status, "Przyloz palec"
-    UI_CHOOSE,  // wybor aktywnosci
-    UI_MESSAGE, // komunikat na chwile, potem powrot
-    UI_ACTIVE,  // trwajaca aktywnosc uzytkownika
-    UI_CONFIRM, // potwierdzenie zakonczenia/zmiany
-    UI_ADMIN,   // czekanie na palec administratora
+    UI_MAIN,        // ekran glowny: zegar, status, "Przyloz palec"
+    UI_CHOOSE,      // wybor aktywnosci
+    UI_MESSAGE,     // komunikat na chwile, potem powrot
+    UI_ACTIVE,      // trwajaca aktywnosc uzytkownika
+    UI_CONFIRM,     // potwierdzenie zakonczenia/zmiany
+    UI_ADMIN,       // czekanie na palec administratora
+    UI_ADMIN_MENU,  // administrator rozpoznany: wybor Dodaj / Usun
+    UI_DEL_FINGER,  // czekanie na palec do usuniecia
+    UI_DEL_CONFIRM, // potwierdzenie usuniecia (domyslnie NIE)
 } ui_state_t;
 
 static u8g2_t *s_d;
@@ -56,11 +59,11 @@ static void ui_enter(ui_state_t state)
     s_entered_us = esp_timer_get_time();
     s_dirty      = true;
 
-    if (state == UI_MAIN || state == UI_ADMIN)
+    if (state == UI_MAIN || state == UI_ADMIN || state == UI_DEL_FINGER)
     {
         s_finger_armed = false; // najpierw musi zobaczyc pusty czujnik
     }
-    if (state == UI_CONFIRM)
+    if (state == UI_CONFIRM || state == UI_DEL_CONFIRM)
     {
         s_confirm_yes = false; // bezpieczna wartosc domyslna: NIE
     }
@@ -379,6 +382,46 @@ static bool ui_new_second(void)
     return false;
 }
 
+static const char *const ADMIN_MENU[] = {"Dodaj palec", "Usun palec"};
+#define ADMIN_MENU_LEN (sizeof(ADMIN_MENU) / sizeof(ADMIN_MENU[0]))
+
+static void draw_admin_menu(void)
+{
+    int w = u8g2_GetDisplayWidth(s_d);
+    u8g2_ClearBuffer(s_d);
+    u8g2_SetFont(s_d, u8g2_font_6x10_tr);
+    u8g2_DrawStr(s_d, 0, 8, "Administrator");
+    u8g2_DrawHLine(s_d, 0, 10, w);
+    for (size_t i = 0; i < ADMIN_MENU_LEN; i++)
+    {
+        draw_row(21 + 11 * i, ADMIN_MENU[i], "", i == s_cursor);
+    }
+    u8g2_SendBuffer(s_d);
+}
+
+static void draw_del_confirm(void)
+{
+    int w = u8g2_GetDisplayWidth(s_d);
+    char line[UI_LINE_LEN];
+
+    u8g2_ClearBuffer(s_d);
+    u8g2_SetFont(s_d, u8g2_font_6x10_tr);
+    u8g2_DrawStr(s_d, 0, 8, "Usunac palec?");
+    u8g2_DrawHLine(s_d, 0, 10, w);
+    snprintf(line, sizeof(line), "ID %u", s_user_id);
+    u8g2_DrawStr(s_d, 0, 21, line);
+
+    if (sessions_get(s_user_id) != NULL)
+    {
+        u8g2_DrawStr(s_d, 0, 34, "Trwajaca sesja");
+        u8g2_DrawStr(s_d, 0, 45, "zostanie porzucona");
+    }
+
+    draw_option(0, 60, w / 2, "NIE", !s_confirm_yes);
+    draw_option(w / 2, 60, w / 2, "TAK", s_confirm_yes);
+    u8g2_SendBuffer(s_d);
+}
+
 static void ui_draw(void)
 {
     switch (s_state)
@@ -398,6 +441,15 @@ static void ui_draw(void)
             break;
         case UI_CONFIRM:
             draw_confirm();
+            break;
+        case UI_ADMIN_MENU:
+            draw_admin_menu();
+            break;
+        case UI_DEL_FINGER:
+            draw_message();
+            break;
+        case UI_DEL_CONFIRM:
+            draw_del_confirm();
             break;
     }
 }
@@ -527,7 +579,7 @@ static void enroll_run(void)
     switch (err)
     {
         case ESP_ERR_TIMEOUT:
-            ui_message("Przekroczono czas", "Sproboj ponownie");
+            ui_message("Przekroczono czas", "Sprobuj ponownie");
             break;
         case ESP_ERR_INVALID_STATE:
             ui_message("Rozne palce!", "Sproboj ponownie");
@@ -562,13 +614,13 @@ static void admin_begin(void)
     if (count == 0)
     {
         // dla pustej bazy - pierwsz uzytkownik zostaje administratorem
-        ESP_LOGW(TAG, "Pusta baza - rejestracja bez autoryzacji [przpisanie do ID %u]",
+        ESP_LOGW(TAG, "Pusta baza - rejestracja bez autoryzacji [przypisanie do ID %u]",
                  UI_ADMIN_ID);
         enroll_run();
         return;
     }
 
-    ui_set_text("Przyloz palec", "adminitratora");
+    ui_set_text("Przyloz palec", "administratora");
     ui_enter(UI_ADMIN);
 }
 
@@ -580,21 +632,75 @@ static void admin_check_finger(void)
         case FINGER_MATCH:
             if (id == UI_ADMIN_ID)
             {
-                enroll_run();
+                indicate_success(); // jak przy kazdym rozpoznaniu
+                s_cursor = 0;       // domyslnie "Dodaj palec"
+                ui_enter(UI_ADMIN_MENU);
             }
             else
             {
-                ESP_LOGW(TAG, "ID %u bez uprawnien probowal dodac uzytkownika", id);
+                ESP_LOGW(TAG, "ID %u bez uprawnien probowal wejsc do menu administratora", id);
                 indicate_error();
                 ui_message("Brak uprawnien", "(tylko administrator)");
             }
             break;
         case FINGER_NO_MATCH:
             indicate_error();
-            ui_message("Brak uprawnien", "(tylko administraotor)");
+            ui_message("Brak uprawnien", "(tylko administrator)");
             break;
         case FINGER_NONE:
             break;
+    }
+}
+
+static void del_check_finger(void)
+{
+    uint16_t id;
+    switch (finger_poll(&id))
+    {
+        case FINGER_MATCH:
+            if (id == UI_ADMIN_ID)
+            {
+                indicate_error();
+                ui_message("Nie mozna usunac", "administratora");
+            }
+            else
+            {
+                indicate_success();
+                s_user_id = id;
+                ui_enter(UI_DEL_CONFIRM);
+            }
+            break;
+        case FINGER_NO_MATCH:
+            indicate_error();
+            ui_message("Palca nie ma", "w bazie");
+            break;
+        case FINGER_NONE:
+            break;
+    }
+}
+
+static void delete_run(uint16_t id)
+{
+    if (fp_delete(id) != ESP_OK)
+    {
+        indicate_error();
+        ui_message("Blad usuwania", "Sprawdz czytnik"); // nic nie usunieto
+        return;
+    }
+    ESP_LOGI(TAG, "Usunieto wzorzec ID %u", id);
+
+    char line[UI_LINE_LEN];
+    snprintf(line, sizeof(line), "Usunieto ID %u", id);
+    if (sessions_delete(id) == ESP_OK)
+    {
+        indicate_success();
+        ui_message("Palec usuniety", line);
+    }
+    else
+    {
+        // wzorzec JEST usuniety (dane biometryczne skasowane) - dziennik o tym nie wie
+        indicate_error();
+        ui_message(line, "Blad zapisu SD!");
     }
 }
 
@@ -646,6 +752,25 @@ void ui_tick(void)
             if (s_state == UI_ADMIN && ui_ms_in_state() > UI_ADMIN_TIMEOUT_MS)
             {
                 ui_enter(UI_MAIN);
+            }
+            break;
+        case UI_ADMIN_MENU:
+            if (ui_ms_in_state() > UI_ADMIN_TIMEOUT_MS)
+            {
+                ui_enter(UI_MAIN); // administrator odszedl - nie zostawiamy otwartego menu
+            }
+            break;
+        case UI_DEL_FINGER:
+            del_check_finger();
+            if (s_state == UI_DEL_FINGER && ui_ms_in_state() > UI_ADMIN_TIMEOUT_MS)
+            {
+                ui_enter(UI_MAIN);
+            }
+            break;
+        case UI_DEL_CONFIRM:
+            if (ui_ms_in_state() > UI_CONFIRM_TIMEOUT_MS)
+            {
+                ui_enter(UI_MAIN); // brak decyzji = NIE
             }
             break;
     }
@@ -800,6 +925,55 @@ void ui_on_encoder(encoder_event_t ev)
             if (ev == ENC_EVENT_PRESS || ev == ENC_EVENT_LONG_PRESS)
             {
                 ui_enter(UI_MAIN); // anuluj
+            }
+            break;
+        case UI_ADMIN_MENU:
+            if (ev == ENC_EVENT_RIGHT && s_cursor + 1 < ADMIN_MENU_LEN)
+            {
+                s_cursor++;
+                ui_touch();
+            }
+            else if (ev == ENC_EVENT_LEFT && s_cursor > 0)
+            {
+                s_cursor--;
+                ui_touch();
+            }
+            else if (ev == ENC_EVENT_PRESS)
+            {
+                if (s_cursor == 0)
+                {
+                    enroll_run();
+                }
+                else
+                {
+                    ui_set_text("Przyloz palec", "do usuniecia");
+                    ui_enter(UI_DEL_FINGER);
+                }
+            }
+            else if (ev == ENC_EVENT_LONG_PRESS)
+            {
+                ui_enter(UI_MAIN); // wstecz
+            }
+            break;
+        case UI_DEL_FINGER:
+            if (ev == ENC_EVENT_PRESS || ev == ENC_EVENT_LONG_PRESS)
+            {
+                ui_enter(UI_MAIN); // anuluj
+            }
+            break;
+        case UI_DEL_CONFIRM:
+            if (ev == ENC_EVENT_RIGHT || ev == ENC_EVENT_LEFT)
+            {
+                s_confirm_yes = (ev == ENC_EVENT_RIGHT);
+                ui_touch();
+            }
+            else if (ev == ENC_EVENT_PRESS && s_confirm_yes)
+            {
+                delete_run(s_user_id);
+            }
+            else if (ev == ENC_EVENT_PRESS || ev == ENC_EVENT_LONG_PRESS)
+            {
+                ui_enter(UI_MAIN); // NIE albo wstecz - nic nie usuwamy
             }
             break;
     }

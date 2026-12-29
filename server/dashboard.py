@@ -28,10 +28,11 @@ def close_db(exc):
     if conn is not None:
         conn.close()
 
-ACTIONS = {1: "START", 2: "STOP", 3: "ENROLL"}
+ACTIONS = {1: "START", 2: "STOP", 3: "ENROLL", 4: "DELETE"}
 NOTES = {  # kody z sessions.py -> opis 
     "przerwana_startem": "porzucona: nowy START bez STOP (czas nieliczony)",
     "przerwana_enroll": "porzucona: ENROLL w trakcie (czas nieliczony)",
+    "przerwana_delete": "porzucona: usuniecie wzorca palca w trakcie (czas nieliczony)",
     "stop_bez_start": "STOP bez START (brak sesji)",
     "inna_aktywnosc": "STOP z inna aktywnoscia niz START",
     "ujemny_czas": "STOP wczesniej niz START (czas nieliczony)",
@@ -115,7 +116,7 @@ def raport():
 
     sessions, anomalies = build_sessions(events)
     check_limits(sessions, {a: (r["min_min"], r["max_min"]) for a, r in acts.items()})
-    assign_persons(sessions, fingers)
+    assign_persons(sessions, fingers, events)
     totals = summarize(sessions, start_ts, end_ts)
 
     rows = []
@@ -130,8 +131,8 @@ def raport():
     # anomalia jako "pusta sesja" tylko do wyswietlenia: ta sama funkcja ustali osobe
     ghosts = [Session(a["device"], a["user"], a["act"], a["seq"], a["ts"],
                       state="anomalia", notes=[a["reason"]]) for a in anomalies]
-    assign_persons(ghosts, fingers)
-
+    assign_persons(ghosts, fingers, events)
+    
     issues = []
     for s in sessions + ghosts:
         if s.notes and start_ts <= s.start_ts < end_ts:

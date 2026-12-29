@@ -37,7 +37,7 @@
       <td>{{ e.seq }}</td>
       <td>{{ e.ts | czas }}{% if e.flags % 2 == 0 %} (czas niepewny){% endif %}</td>
       <td>{{ e.user }}</td>
-      <td>{% if e.action == 3 %}-{% else %}{{ e.act_name or "nieznana (%d)" % e.act }}{% endif %}</td>
+      <td>{% if e.action in (3, 4) %}-{% else %}{{ e.act_name or "nieznana (%d)" % e.act }}{% endif %}</td>
       <td>{{ actions.get(e.action, e.action) }}</td>
     </tr>
     {% endfor %}

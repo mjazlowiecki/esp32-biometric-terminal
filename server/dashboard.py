@@ -1,9 +1,11 @@
 """Dashboard terminali IoT Flask, ta sama baza SQLite co terminal_server.py."""
+import hmac
 import os
+import secrets
 import sqlite3
 from datetime import date, datetime, time, timedelta
 
-from flask import Flask, flash, g, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 import db
 from sessions import (DELETE, Session, assign_persons, build_sessions, check_limits, fingers_end,
@@ -239,11 +241,25 @@ PUBLIC_ENDPOINTS = {"login", "static"}  # jedyne strony dostepne bez zalogowania
 @app.before_request
 def require_login():
     """Straznik: kazde zadanie poza PUBLIC_ENDPOINTS wymaga zalogowanego administratora."""
-    if request.endpoint in PUBLIC_ENDPOINTS or session.get("admin"):
-        return None                                   # przepusc do widoku
-    target = request.full_path if request.query_string else request.path
-    return redirect(url_for("login", next=target))
+    if request.endpoint in PUBLIC_ENDPOINTS:
+        return None
+    if not session.get("admin"):
+        target = (request.full_path if request.query_string else request.path) if request.method == "GET" else url_for("index")
+        return redirect(url_for("login", next=target))
+    if request.method == "POST":                      # zapis: wymagany token CSRF z formularza
+        token = session.get("csrf")
+        if not token or not hmac.compare_digest(request.form.get("csrf", ""), token):
+            abort(400)
+    return None
 
+def csrf_token():
+    """Losowy token sesji do ukrytego pola formularzy (wstawiany w szablonach)."""
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_hex(16)
+    return session["csrf"]
+
+
+app.jinja_env.globals["csrf_token"] = csrf_token
 
 @app.post("/wyloguj")
 def logout():

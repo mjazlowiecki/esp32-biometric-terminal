@@ -10,8 +10,7 @@
   </style>
 </head>
 <body>
-    <p><b>Przeglad</b> | <a href="/raport">Raport</a> | <a href="/osoby">Osoby</a>  | <form method="post" action="{{ url_for('logout') }}" style="display:inline"><button>Wyloguj</button></form> </p>
-  <h1>Przeglad</h1>
+  <p><b>Przeglad</b> | <a href="/raport">Raport</a> | <a href="/osoby">Osoby</a> | <form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Wyloguj</button></form></p>  <h1>Przeglad</h1>
 
   <h2>Terminale</h2>
   <table>

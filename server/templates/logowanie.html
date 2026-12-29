@@ -12,6 +12,7 @@
   {% else %}
   {% if error %}<p class="err">{{ error }}</p>{% endif %}
   <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <input type="password" name="password" required autofocus placeholder="Haslo administratora">
     <button>Zaloguj</button>
   </form>

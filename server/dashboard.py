@@ -3,7 +3,7 @@ import os
 import sqlite3
 from datetime import date, datetime, time, timedelta
 
-from flask import Flask, g, render_template, request
+from flask import Flask, flash, g, redirect, render_template, request, url_for
 
 import db
 from sessions import (DELETE, Session, assign_persons, build_sessions, check_limits, fingers_end,
@@ -11,6 +11,7 @@ from sessions import (DELETE, Session, assign_persons, build_sessions, check_lim
 DB_PATH = os.environ.get("DB_PATH", "server/events.db")
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)  # podpis ciasteczka sesji (flash)
 db.connect(DB_PATH).close()  # raz przy starcie: schemat + aktywnosci; zadania HTTP juz nie zapisuja schematu
 
 
@@ -167,3 +168,20 @@ def osoby():
             row["end_kind"] = "usuniecie wzorca" if end[1] == DELETE else "ponowna rejestracja numeru"
         rows.append(row)
     return render_template("osoby.html", people=rows, pending=pending)
+
+@app.post("/osoby/dodaj")
+def osoba_dodaj():
+    name = request.form.get("name", "").strip()
+    if not 1 <= len(name) <= 100:
+        flash("Podaj imie i nazwisko (1-100 znakow).")
+        return redirect(url_for("osoby"))
+    conn = get_db()
+    try:
+        conn.execute("INSERT INTO persons (name) VALUES (?)", (name,))
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        flash(f"Osoba {name} juz istnieje - nic nie dodano.")
+    else:
+        flash(f"Dodano osobe: {name}")
+    return redirect(url_for("osoby"))

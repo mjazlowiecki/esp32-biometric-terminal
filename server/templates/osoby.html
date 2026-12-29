@@ -6,11 +6,13 @@
   <style>
     table { border-collapse: collapse; margin-bottom: 1.5em; }
     th, td { border: 1px solid #999; padding: 2px 8px; }
+    .msg { color: #060; font-weight: bold; }
   </style>
 </head>
 <body>
   <p><a href="/">Przeglad</a> | <a href="/raport">Raport</a> | <b>Osoby</b></p>
   <h1>Osoby i przypisania palcow</h1>
+    {% for m in get_flashed_messages() %}<p class="msg">{{ m }}</p>{% endfor %}
 
   <h2>Rejestracje czekajace na przypisanie</h2>
   <table>
@@ -26,6 +28,10 @@
   </table>
 
   <h2>Osoby</h2>
+    <form method="post" action="{{ url_for('osoba_dodaj') }}">
+    <input name="name" maxlength="100" required placeholder="Imie i nazwisko">
+    <button>Dodaj osobe</button>
+  </form>
   <table>
     <tr><th>Osoba</th><th>Terminal</th><th>ID palca</th><th>Obowiazuje</th><th>Do</th></tr>
         {% for p in people %}

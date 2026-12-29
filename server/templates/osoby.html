@@ -6,24 +6,37 @@
   <style>
     table { border-collapse: collapse; margin-bottom: 1.5em; }
     th, td { border: 1px solid #999; padding: 2px 8px; }
-    .msg { color: #060; font-weight: bold; }
+    .message { color: #060; font-weight: bold; }
+    .err { color: #b00; font-weight: bold; }
   </style>
 </head>
 <body>
   <p><a href="/">Przeglad</a> | <a href="/raport">Raport</a> | <b>Osoby</b></p>
   <h1>Osoby i przypisania palcow</h1>
-    {% for m in get_flashed_messages() %}<p class="msg">{{ m }}</p>{% endfor %}
+      {% for kind, m in get_flashed_messages(with_categories=true) %}<p class="{{ kind }}">{{ m }}</p>{% endfor %}
 
   <h2>Rejestracje czekajace na przypisanie</h2>
   <table>
-    <tr><th>Terminal</th><th>ID palca</th><th>Zarejestrowano</th><th>Zdarzenie</th><th>Wzorzec</th></tr>
+    <tr><th>Terminal</th><th>ID palca</th><th>Zarejestrowano</th><th>Zdarzenie</th><th>Wzorzec</th><th>Przypisz osobe</th></tr>
     {% for e in pending %}
     <tr>
       <td>{{ e.device }}</td><td>{{ e.user }}</td><td>{{ e.ts | czas }}</td><td>#{{ e.seq }}</td>
       <td>{% if e.deleted_seq is not none %}usuniety (#{{ e.deleted_seq }}){% else %}w czytniku{% endif %}</td>
+      <td>
+        <form method="post" action="{{ url_for('rejestracja_przypisz') }}">
+          <input type="hidden" name="device" value="{{ e.device }}">
+          <input type="hidden" name="finger" value="{{ e.user }}">
+          <input type="hidden" name="seq" value="{{ e.seq }}">
+          <select name="person_id" required>
+            <option value="">-- wybierz --</option>
+            {% for o in persons %}<option value="{{ o.id }}">{{ o.name }}</option>{% endfor %}
+          </select>
+          <button>Przypisz</button>
+        </form>
+      </td>
     </tr>
     {% else %}
-    <tr><td colspan="5">brak</td></tr>
+    <tr><td colspan="6">brak</td></tr>
     {% endfor %}
   </table>
 

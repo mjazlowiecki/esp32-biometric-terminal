@@ -167,13 +167,14 @@ def osoby():
             row["end_seq"], row["end_ts"] = end[0], ts_of[(p["device"], end[0])]
             row["end_kind"] = "usuniecie wzorca" if end[1] == DELETE else "ponowna rejestracja numeru"
         rows.append(row)
-    return render_template("osoby.html", people=rows, pending=pending)
+    persons = conn.execute("SELECT id, name FROM persons ORDER BY name").fetchall()
+    return render_template("osoby.html", people=rows, pending=pending, persons=persons)
 
 @app.post("/osoby/dodaj")
 def osoba_dodaj():
     name = request.form.get("name", "").strip()
     if not 1 <= len(name) <= 100:
-        flash("Podaj imie i nazwisko (1-100 znakow).")
+        flash("Podaj imie i nazwisko (1-100 znakow).", "err")
         return redirect(url_for("osoby"))
     conn = get_db()
     try:
@@ -181,7 +182,31 @@ def osoba_dodaj():
         conn.commit()
     except sqlite3.IntegrityError:
         conn.rollback()
-        flash(f"Osoba {name} juz istnieje - nic nie dodano.")
+        flash(f"Osoba {name} juz istnieje - nic nie dodano.", "err")
     else:
         flash(f"Dodano osobe: {name}")
+    return redirect(url_for("osoby"))
+
+@app.post("/osoby/przypisz")
+def rejestracja_przypisz():
+    try:
+        device = request.form["device"]
+        finger, seq, person_id = (int(request.form[k]) for k in ("finger", "seq", "person_id"))
+    except (KeyError, ValueError):
+        flash("Niepoprawne dane formularza - nic nie przypisano.", "err")
+        return redirect(url_for("osoby"))
+
+    conn = get_db()
+    person = conn.execute("SELECT name FROM persons WHERE id = ?", (person_id,)).fetchone()
+    events = conn.execute("SELECT device, seq, ts, user, action FROM events").fetchall()
+    fingers = conn.execute("SELECT device, finger_id, from_seq FROM fingers").fetchall()
+    waiting = {(e["device"], e["user"], e["seq"]) for e in pending_enrollments(events, fingers)}
+    if person is None or (device, finger, seq) not in waiting:
+        flash("Ta rejestracja juz nie czeka albo osoba nie istnieje - nic nie przypisano.", "err")
+        return redirect(url_for("osoby"))
+
+    conn.execute("INSERT INTO fingers (device, finger_id, from_seq, person_id) VALUES (?, ?, ?, ?)",
+                 (device, finger, seq, person_id))
+    conn.commit()
+    flash(f"Przypisano: {device} / ID {finger} (od #{seq}) -> {person['name']}")
     return redirect(url_for("osoby"))

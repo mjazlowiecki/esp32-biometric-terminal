@@ -107,15 +107,12 @@ def assign_persons(sessions, fingers, events=()):
     for entries in index.values():
         entries.sort()                      # rosnaco wg from_seq (krotki porownywane od pierwszego pola)
 
-    bounds = {}  # (device, finger_id) -> [seq ENROLL/DELETE, ...] - konce wpisow
-    for e in events:
-        if e["action"] in (ENROLL, DELETE):
-            bounds.setdefault((e["device"], e["user"]), []).append(e["seq"])
+    bounds = _boundaries(events)  # (device, finger_id) -> [(seq, action), ...]
 
     for s in sessions:
         s.person_id = None
         key = (s.device, s.user)
-        last = max((b for b in bounds.get(key, []) if b <= s.start_seq), default=0)
+        last = max((seq for seq, _ in bounds.get(key, []) if seq <= s.start_seq), default=0)
         for from_seq, person_id in index.get(key, []):
             if from_seq > s.start_seq:
                 break                       # ten i kolejne wpisy sa pozniejsze niz sesja
@@ -154,3 +151,24 @@ def pending_enrollments(events, fingers):
         elif e["action"] == DELETE and key in current:
             current.pop(key)["deleted_seq"] = e["seq"]
     return pending
+
+def _boundaries(events):
+    """Granice wpisow fingers: (device, finger_id) -> [(seq, action), ...] dla ENROLL/DELETE."""
+    bounds = {}
+    for e in events:
+        if e["action"] in (ENROLL, DELETE):
+            bounds.setdefault((e["device"], e["user"]), []).append((e["seq"], e["action"]))
+    return bounds
+
+
+def fingers_end(fingers, events):
+    """Koniec kazdego wpisu fingers -> {(device, finger_id, from_seq): (seq, action)}.
+    Koniec = pierwsza granica (ENROLL/DELETE) tego palca scisle pozniejsza niz from_seq;
+    wpis bez konca nie ma klucza (obowiazuje nadal)."""
+    bounds = _boundaries(events)
+    ends = {}
+    for f in fingers:
+        later = [b for b in bounds.get((f["device"], f["finger_id"]), []) if b[0] > f["from_seq"]]
+        if later:
+            ends[(f["device"], f["finger_id"], f["from_seq"])] = min(later)
+    return ends

@@ -1,4 +1,4 @@
-from sessions import Session, build_sessions, check_limits, assign_persons, START, STOP, ENROLL, DELETE, summarize, pending_enrollments
+from sessions import Session, build_sessions, check_limits, assign_persons, START, STOP, ENROLL, DELETE, summarize, pending_enrollments, fingers_end
 import pytest
 
 
@@ -251,3 +251,24 @@ def test_e4_wpis_sprzed_enroll_go_nie_pokrywa():
 def test_e5_terminale_i_palce_osobno():
     events = [ev(7, ENROLL, act=0, device="d2"), ev(3, ENROLL, act=0, user=4), ev(8, DELETE, act=0)]
     assert enroll_list(events) == [("d1", 4, 3, None), ("d2", 2, 7, None)]
+    
+ENTRY_D1_2_FROM_5 = {"device": "d1", "finger_id": 2, "from_seq": 5, "person_id": 10}
+
+
+def test_k1_wpis_bez_pozniejszej_granicy_trwa():
+    assert fingers_end([ENTRY_D1_2_FROM_5], [ev(5, ENROLL, act=0), ev(9, START)]) == {}
+
+
+def test_k2_delete_konczy_wpis():
+    events = [ev(5, ENROLL, act=0), ev(64, DELETE, act=0)]
+    assert fingers_end([ENTRY_D1_2_FROM_5], events) == {("d1", 2, 5): (64, DELETE)}
+
+
+def test_k3_konczy_pierwsza_pozniejsza_granica():
+    events = [ev(200, ENROLL, act=0), ev(5, ENROLL, act=0), ev(120, ENROLL, act=0)]
+    assert fingers_end([ENTRY_D1_2_FROM_5], events) == {("d1", 2, 5): (120, ENROLL)}
+
+
+def test_k4_granice_innych_palcow_i_terminali_nie_koncza():
+    events = [ev(50, DELETE, act=0, user=3), ev(60, DELETE, act=0, device="d2")]
+    assert fingers_end([ENTRY_D1_2_FROM_5], events) == {}

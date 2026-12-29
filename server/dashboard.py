@@ -6,8 +6,8 @@ from datetime import date, datetime, time, timedelta
 from flask import Flask, g, render_template, request
 
 import db
-from sessions import Session, assign_persons, build_sessions, check_limits, summarize
-
+from sessions import (Session, assign_persons, build_sessions, check_limits, pending_enrollments,
+                      summarize)
 DB_PATH = os.environ.get("DB_PATH", "server/events.db")
 
 app = Flask(__name__)
@@ -144,3 +144,15 @@ def raport():
     issues.sort(key=lambda r: r["ts"])
 
     return render_template("raport.html", od=od, do=do, error=error, rows=rows, issues=issues)
+
+@app.route("/osoby")
+def osoby():
+    conn = get_db()
+    events = conn.execute("SELECT device, seq, ts, user, action FROM events").fetchall()
+    fingers = conn.execute("SELECT device, finger_id, from_seq FROM fingers").fetchall()
+    people = conn.execute(
+        "SELECT p.name, f.device, f.finger_id, f.from_seq "
+        "FROM persons p LEFT JOIN fingers f ON f.person_id = p.id "
+        "ORDER BY p.name, f.device, f.finger_id, f.from_seq").fetchall()
+    pending = pending_enrollments(events, fingers)
+    return render_template("osoby.html", people=people, pending=pending)

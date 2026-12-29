@@ -1,0 +1,23 @@
+[Unit]
+Description=Panel administracyjny terminali IoT (Flask + waitress, tylko odczyt bazy)
+After=network.target
+
+[Service]
+Type=simple
+User=terminal-server
+Group=terminal-server
+WorkingDirectory=/opt/terminal-server/server
+Environment=DB_PATH=/var/lib/terminal-server/events.db
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/terminal-server/server/.venv/bin/waitress-serve --listen=*:8080 dashboard:app
+StateDirectory=terminal-server
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target

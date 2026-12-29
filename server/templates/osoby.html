@@ -11,7 +11,7 @@
   </style>
 </head>
 <body>
-  <p><a href="/">Przeglad</a> | <a href="/raport">Raport</a> | <b>Osoby</b></p>
+  <p><a href="/">Przeglad</a> | <a href="/raport">Raport</a> | <b>Osoby</b>  | <form method="post" action="{{ url_for('logout') }}" style="display:inline"><button>Wyloguj</button></form></p>
   <h1>Osoby i przypisania palcow</h1>
       {% for kind, m in get_flashed_messages(with_categories=true) %}<p class="{{ kind }}">{{ m }}</p>{% endfor %}
 

@@ -11,7 +11,7 @@
   </style>
 </head>
 <body>
-  <p><a href="/">Przeglad</a> | <b>Raport</b> | <a href="/osoby">Osoby</a></p>
+  <p><a href="/">Przeglad</a> | <b>Raport</b> | <a href="/osoby">Osoby</a>  | <form method="post" action="{{ url_for('logout') }}" style="display:inline"><button>Wyloguj</button></form></p>
   <h1>Raport czasu aktywnosci</h1>
   {% if error %}<p class="err">{{ error }}</p>{% endif %}
 

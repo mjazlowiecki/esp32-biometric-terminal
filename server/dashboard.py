@@ -232,3 +232,20 @@ def login():
         error = "Niepoprawne haslo."
         app.logger.warning("Nieudane logowanie z %s", request.remote_addr)
     return render_template("logowanie.html", error=error, configured=bool(ADMIN_PASSWORD_HASH))
+
+PUBLIC_ENDPOINTS = {"login", "static"}  # jedyne strony dostepne bez zalogowania
+
+
+@app.before_request
+def require_login():
+    """Straznik: kazde zadanie poza PUBLIC_ENDPOINTS wymaga zalogowanego administratora."""
+    if request.endpoint in PUBLIC_ENDPOINTS or session.get("admin"):
+        return None                                   # przepusc do widoku
+    target = request.full_path if request.query_string else request.path
+    return redirect(url_for("login", next=target))
+
+
+@app.post("/wyloguj")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))

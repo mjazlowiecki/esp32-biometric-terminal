@@ -1,9 +1,7 @@
 """Sesje START -> STOP liczone ze zdarzen"""
 from dataclasses import dataclass, field
 
-START, STOP, ENROLL = 1, 2, 3  # pole 'action' zdarzenia (kontrakt)
-
-
+START, STOP, ENROLL, DELETE = 1, 2, 3, 4  # pole 'action' zdarzenia (kontrakt; DELETE od 16.12)
 @dataclass
 class Session:
     device: str
@@ -74,8 +72,9 @@ def build_sessions(events):
                     _note(current, "ujemny_czas")
                 del open_by_finger[finger]
 
-        elif ev["action"] == ENROLL and current is not None:   # S5: pod tym ID nowa osoba
-            _abandon(current, ev, "przerwana_enroll")
+        elif ev["action"] in (ENROLL, DELETE) and current is not None:  # S5, S14
+            reason = "przerwana_enroll" if ev["action"] == ENROLL else "przerwana_delete"
+            _abandon(current, ev, reason)
             del open_by_finger[finger]
 
     return sessions, anomalies

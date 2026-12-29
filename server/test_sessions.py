@@ -1,4 +1,4 @@
-from sessions import Session, build_sessions, check_limits, assign_persons, START, STOP, ENROLL, summarize
+from sessions import Session, build_sessions, check_limits, assign_persons, START, STOP, ENROLL, DELETE, summarize
 import pytest
 
 
@@ -45,6 +45,16 @@ def test_s5_enroll_porzuca_otwarta_sesje():
     s = sessions[0]
     assert (s.state, s.notes, s.end_seq) == ("porzucona", ["przerwana_enroll"], 2)
 
+def test_s14_delete_porzuca_otwarta_sesje():
+    sessions, anomalies = build_sessions([ev(1, START), ev(2, DELETE, act=0)])
+    assert len(sessions) == 1
+    s = sessions[0]
+    assert (s.state, s.end_seq, s.notes) == ("porzucona", 2, ["przerwana_delete"])
+    assert anomalies == []
+
+
+def test_s14_delete_bez_otwartej_sesji_nic_nie_tworzy():
+    assert build_sessions([ev(1, DELETE, act=0)]) == ([], [])
 
 def test_s6_stop_bez_start_to_anomalia():
     sessions, anomalies = build_sessions([ev(1, STOP)])

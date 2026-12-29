@@ -15,7 +15,7 @@ from datetime import date, datetime, time, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # katalog server/ -> import db
 import db
 
-START, STOP, ENROLL = 1, 2, 3
+START, STOP, ENROLL, DELETE = 1, 2, 3, 4
 DEV_A, DEV_B = "a4f00f5dc7d8", "a4f00f5d4540"
 
 
@@ -79,6 +79,12 @@ def scenario(demo, today):
     demo.session(DEV_A, 1, 1, datetime.combine(workdays[-4], time(17, 0)), 45, flags=0)
     # STOP bez START: Celina wybiera STOP przed rozpoczeciem dnia (brak otwartej sesji)
     demo.add(DEV_B, 1, 1, STOP, datetime.combine(workdays[-1], time(7, 30)))
+    # Usuniecie wzorca (RODO): Anna cofa zgode, pod zwolnionym ID 1 rejestruje sie nowa osoba,
+    # ktorej administrator jeszcze nie przypisal -> jej czas nie moze trafic do Anny
+    t = datetime.combine(workdays[-1], time(19, 0))
+    demo.add(DEV_A, 1, 0, DELETE, t)
+    demo.add(DEV_A, 1, 0, ENROLL, t + timedelta(minutes=5))
+    demo.session(DEV_A, 1, 1, t + timedelta(minutes=10), 60)
     # Palec bez przypisanej osoby (nowa osoba, administrator jeszcze nie przypisal)
     demo.session(DEV_A, 3, 1, datetime.combine(workdays[-1], time(9, 0)), 120)
 

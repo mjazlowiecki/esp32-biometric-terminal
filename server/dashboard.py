@@ -6,8 +6,8 @@ from datetime import date, datetime, time, timedelta
 from flask import Flask, g, render_template, request
 
 import db
-from sessions import (Session, assign_persons, build_sessions, check_limits, pending_enrollments,
-                      summarize)
+from sessions import (DELETE, Session, assign_persons, build_sessions, check_limits, fingers_end,
+                      pending_enrollments, summarize)
 DB_PATH = os.environ.get("DB_PATH", "server/events.db")
 
 app = Flask(__name__)
@@ -155,4 +155,15 @@ def osoby():
         "FROM persons p LEFT JOIN fingers f ON f.person_id = p.id "
         "ORDER BY p.name, f.device, f.finger_id, f.from_seq").fetchall()
     pending = pending_enrollments(events, fingers)
-    return render_template("osoby.html", people=people, pending=pending)
+
+    ends = fingers_end(fingers, events)
+    ts_of = {(e["device"], e["seq"]): e["ts"] for e in events}
+    rows = []
+    for p in people:
+        row = dict(p)
+        end = ends.get((p["device"], p["finger_id"], p["from_seq"]))
+        if end:
+            row["end_seq"], row["end_ts"] = end[0], ts_of[(p["device"], end[0])]
+            row["end_kind"] = "usuniecie wzorca" if end[1] == DELETE else "ponowna rejestracja numeru"
+        rows.append(row)
+    return render_template("osoby.html", people=rows, pending=pending)

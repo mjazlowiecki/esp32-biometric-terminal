@@ -27,19 +27,20 @@
 
   <h2>Osoby</h2>
   <table>
-    <tr><th>Osoba</th><th>Terminal</th><th>ID palca</th><th>Obowiazuje</th></tr>
-    {% for p in people %}
+    <tr><th>Osoba</th><th>Terminal</th><th>ID palca</th><th>Obowiazuje</th><th>Do</th></tr>
+        {% for p in people %}
     <tr>
       <td>{{ p.name }}</td>
       {% if p.device is none %}
-      <td colspan="3">brak przypisanych palcow</td>
+      <td colspan="4">brak przypisanych palcow</td>
       {% else %}
       <td>{{ p.device }}</td><td>{{ p.finger_id }}</td>
       <td>{% if p.from_seq == 0 %}od poczatku{% else %}od zdarzenia #{{ p.from_seq }}{% endif %}</td>
+      <td>{% if p.end_seq %}{{ p.end_kind }}: {{ p.end_ts | czas }} (#{{ p.end_seq }}){% else %}nadal{% endif %}</td>
       {% endif %}
     </tr>
     {% else %}
-    <tr><td colspan="4">brak osob</td></tr>
+    <tr><td colspan="5">brak osob</td></tr>
     {% endfor %}
   </table>
 </body>

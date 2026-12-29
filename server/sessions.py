@@ -137,3 +137,20 @@ def summarize(sessions, start_ts, end_ts):
         key = (who, s.act)
         totals[key] = totals.get(key, 0) + s.duration
     return totals
+
+def pending_enrollments(events, fingers):
+    """Zdarzenia ENROLL bez wpisu w fingers od tego zdarzenia -> lista do przypisania osobie.
+    Wynik posortowany wg (terminal, palec, seq); deleted_seq = numer DELETE, jesli wzorzec usunieto."""
+    assigned = {(f["device"], f["finger_id"], f["from_seq"]) for f in fingers}
+    pending, current = [], {}  # current: (device, finger_id) -> ostatni ENROLL tego palca
+    for e in sorted(events, key=lambda e: (e["device"], e["user"], e["seq"])):
+        key = (e["device"], e["user"])
+        if e["action"] == ENROLL:
+            item = {"device": e["device"], "user": e["user"], "seq": e["seq"], "ts": e["ts"],
+                    "deleted_seq": None}
+            current[key] = item
+            if (e["device"], e["user"], e["seq"]) not in assigned:
+                pending.append(item)
+        elif e["action"] == DELETE and key in current:
+            current.pop(key)["deleted_seq"] = e["seq"]
+    return pending

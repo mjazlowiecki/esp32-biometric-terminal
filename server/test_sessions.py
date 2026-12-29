@@ -1,4 +1,4 @@
-from sessions import Session, build_sessions, check_limits, assign_persons, START, STOP, ENROLL, DELETE, summarize
+from sessions import Session, build_sessions, check_limits, assign_persons, START, STOP, ENROLL, DELETE, summarize, pending_enrollments
 import pytest
 
 
@@ -224,3 +224,30 @@ def test_z5_rozne_osoby_i_aktywnosci_osobno():
                 ses(3000, 30, act=1, person=11)]
     assert summarize(sessions, 0, 10_000) == {
         (("osoba", 10), 1): 600, (("osoba", 10), 3): 1200, (("osoba", 11), 1): 1800}
+
+def enroll_list(events, fingers=()):
+    return [(e["device"], e["user"], e["seq"], e["deleted_seq"]) for e in pending_enrollments(events, fingers)]
+
+
+def test_e1_enroll_bez_wpisu_czeka_na_przypisanie():
+    assert enroll_list([ev(5, ENROLL, act=0)]) == [("d1", 2, 5, None)]
+
+
+def test_e2_enroll_z_wpisem_od_tego_zdarzenia_nie_czeka():
+    fingers = [{"device": "d1", "finger_id": 2, "from_seq": 5, "person_id": 10}]
+    assert enroll_list([ev(5, ENROLL, act=0)], fingers) == []
+
+
+def test_e3_usuniety_wzorzec_czeka_z_numerem_delete():
+    events = [ev(5, ENROLL, act=0), ev(9, START), ev(10, STOP), ev(12, DELETE, act=0)]
+    assert enroll_list(events) == [("d1", 2, 5, 12)]
+
+
+def test_e4_wpis_sprzed_enroll_go_nie_pokrywa():
+    fingers = [{"device": "d1", "finger_id": 2, "from_seq": 0, "person_id": 10}]
+    assert enroll_list([ev(5, ENROLL, act=0)], fingers) == [("d1", 2, 5, None)]
+
+
+def test_e5_terminale_i_palce_osobno():
+    events = [ev(7, ENROLL, act=0, device="d2"), ev(3, ENROLL, act=0, user=4), ev(8, DELETE, act=0)]
+    assert enroll_list(events) == [("d1", 4, 3, None), ("d2", 2, 7, None)]

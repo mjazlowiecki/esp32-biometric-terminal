@@ -150,6 +150,38 @@ def test_p_osoba_wg_from_seq(device, user, start_seq, expected):
     assign_persons([s], FINGERS)
     assert s.person_id == expected
 
+
+EVENTS_D1_2 = [  # granice przypisania palca 2 na d1 (celowo nie po kolei)
+    ev(200, DELETE, act=0),   # Bartek usuniety
+    ev(5, ENROLL, act=0),     # Ania zarejestrowana (wpis w FINGERS od #5)
+    ev(80, START),            # zwykle zdarzenia - nie sa granicami
+    ev(85, STOP),
+    ev(120, ENROLL, act=0),   # Bartek zarejestrowany (wpis od #120)
+    ev(100, DELETE, act=0),   # Ania usunieta
+    ev(210, ENROLL, act=0),   # nowa osoba - administrator jeszcze nie przypisal
+]
+
+
+@pytest.mark.parametrize("start_seq, expected", [
+    (87, 10),     # P7: ENROLL #5 rowny from_seq nie konczy wpisu; START/STOP to nie granice
+    (110, None),  # P8: po DELETE #100 wpis Ani wygasl
+    (130, 11),    # P9: wpis Bartka od jego ENROLL #120
+    (215, None),  # P10: ENROLL #210 bez wpisu -> nieprzypisany (przed poprawka: Bartek)
+])
+def test_p_granice_enroll_delete(start_seq, expected):
+    s = Session("d1", 2, 1, start_seq, 0)
+    assign_persons([s], FINGERS, EVENTS_D1_2)
+    assert s.person_id == expected
+
+
+def test_p11_zdarzenia_innych_palcow_i_terminali_nie_koncza_przypisania():
+    others = [ev(50, DELETE, act=0, user=3),         # inny palec, ten sam terminal
+              ev(60, ENROLL, act=0, device="d2")]    # ten sam palec, inny terminal
+    s = Session("d1", 2, 1, 87, 0)
+    assign_persons([s], FINGERS, others)
+    assert s.person_id == 10
+
+
 def ses(start_ts, minutes, act=1, person=10, state="zamknieta", device="d1", user=2):
     """Gotowa sesja do testow zestawien (bez build_sessions)."""
     return Session(device, user, act, 1, start_ts, end_seq=2, end_ts=start_ts + minutes * 60,

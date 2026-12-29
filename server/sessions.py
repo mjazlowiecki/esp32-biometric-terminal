@@ -23,7 +23,7 @@ class Session:
         return self.end_ts - self.start_ts
 
 FLAG_TIME_SYNCED = 0x01  # bit0 pola 'flags': znacznik czasu z zegara uznanego za zsynchronizowany
-
+    
 def _note(session, code):
     """Dopisz uwage, jesli jej jeszcze nie ma (np. oba znaczniki niepewne -> jedna uwaga)."""
     if code not in session.notes:
@@ -94,9 +94,10 @@ def check_limits(sessions, limits):
         if max_min and s.duration > max_min * 60:
             _note(s, "za_dluga")
 
-def assign_persons(sessions, fingers):
+def assign_persons(sessions, fingers, events=()):
     """Ustawia s.person_id wg wpisu fingers z najwiekszym from_seq <= s.start_seq
-    (ten sam terminal i numer palca). Brak takiego wpisu -> None (palec nieprzypisany).
+    (ten sam terminal i numer palca). Wpis obowiazuje do najblizszego pozniejszego
+    zdarzenia ENROLL lub DELETE tego palca (events). Brak wpisu -> None (palec nieprzypisany).
 
     fingers: wiersze z kolumnami device, finger_id, from_seq, person_id (kolejnosc dowolna).
     """
@@ -106,12 +107,20 @@ def assign_persons(sessions, fingers):
     for entries in index.values():
         entries.sort()                      # rosnaco wg from_seq (krotki porownywane od pierwszego pola)
 
+    bounds = {}  # (device, finger_id) -> [seq ENROLL/DELETE, ...] - konce wpisow
+    for e in events:
+        if e["action"] in (ENROLL, DELETE):
+            bounds.setdefault((e["device"], e["user"]), []).append(e["seq"])
+
     for s in sessions:
         s.person_id = None
-        for from_seq, person_id in index.get((s.device, s.user), []):
+        key = (s.device, s.user)
+        last = max((b for b in bounds.get(key, []) if b <= s.start_seq), default=0)
+        for from_seq, person_id in index.get(key, []):
             if from_seq > s.start_seq:
                 break                       # ten i kolejne wpisy sa pozniejsze niz sesja
-            s.person_id = person_id         # na razie ostatni pasujacy wpis
+            if from_seq >= last:            # wpis sprzed ostatniego ENROLL/DELETE juz wygasl
+                s.person_id = person_id
 
 def summarize(sessions, start_ts, end_ts):
     """Sumy czasu [s] wg (osoba, aktywnosc) dla sesji zamknietych z policzonym czasem,

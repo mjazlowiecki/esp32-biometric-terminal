@@ -3,15 +3,17 @@ import os
 import sqlite3
 from datetime import date, datetime, time, timedelta
 
-from flask import Flask, flash, g, redirect, render_template, request, url_for
-
+from flask import Flask, flash, g, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash
 import db
 from sessions import (DELETE, Session, assign_persons, build_sessions, check_limits, fingers_end,
                       pending_enrollments, summarize)
 DB_PATH = os.environ.get("DB_PATH", "server/events.db")
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)  # podpis ciasteczka sesji (flash)
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)  # podpis ciasteczka sesji
+ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH")  # brak -> nikt sie nie zaloguje
+app.config.update(SESSION_COOKIE_SAMESITE="Lax", PERMANENT_SESSION_LIFETIME=timedelta(hours=8))
 db.connect(DB_PATH).close()  # raz przy starcie: schemat + aktywnosci; zadania HTTP juz nie zapisuja schematu
 
 
@@ -210,3 +212,23 @@ def rejestracja_przypisz():
     conn.commit()
     flash(f"Przypisano: {device} / ID {finger} (od #{seq}) -> {person['name']}")
     return redirect(url_for("osoby"))
+
+def safe_next(target):
+    """Adres powrotu po zalogowaniu - tylko sciezka w obrebie panelu (bez przekierowania na obca strone)."""
+    if target and target.startswith("/") and not target.startswith("//") and "\\" not in target:
+        return target
+    return url_for("index")
+
+
+@app.route("/logowanie", methods=["GET", "POST"])
+def login():
+    error = None
+    if request.method == "POST":
+        if ADMIN_PASSWORD_HASH and check_password_hash(ADMIN_PASSWORD_HASH, request.form.get("password", "")):
+            session.clear()                  # nowa sesja po zalogowaniu
+            session["admin"] = True
+            session.permanent = True         # wygasa po PERMANENT_SESSION_LIFETIME
+            return redirect(safe_next(request.args.get("next")))
+        error = "Niepoprawne haslo."
+        app.logger.warning("Nieudane logowanie z %s", request.remote_addr)
+    return render_template("logowanie.html", error=error, configured=bool(ADMIN_PASSWORD_HASH))

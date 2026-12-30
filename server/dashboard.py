@@ -174,6 +174,11 @@ def osoby():
     persons = conn.execute("SELECT id, name FROM persons ORDER BY name").fetchall()
     return render_template("osoby.html", people=rows, pending=pending, persons=persons)
 
+@app.route("/aktywnosci")
+def aktywnosci():
+    activities = get_db().execute("SELECT id, name, min_min, max_min FROM activities ORDER BY id").fetchall()
+    return render_template("aktywnosci.html", activities=activities)
+
 @app.post("/osoby/dodaj")
 def osoba_dodaj():
     name = request.form.get("name", "").strip()
@@ -260,8 +265,7 @@ def csrf_token():
 
 
 app.jinja_env.globals["csrf_token"] = csrf_token
-app.jinja_env.globals["MENU"] = [("index", "Przegląd"), ("raport", "Raport"), ("osoby", "Osoby")]
-
+app.jinja_env.globals["MENU"] = [("index", "Przegląd"), ("raport", "Raport"), ("osoby", "Osoby"), ("aktywnosci", "Aktywności")]
 @app.post("/wyloguj")
 def logout():
     session.clear()

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}aktywności{% endblock %}
+{% block content %}
+  <h1>Aktywności</h1>
+  <p>Zmiana nazwy lub limitów dotyczy tylko raportów w panelu, także wstecz. Terminal ma własną listę aktywności
+     (w oprogramowaniu urządzenia) i nadal wyświetla dotychczasowe nazwy. Limit 0 = bez limitu.</p>
+  <table>
+    <tr><th>ID</th><th>Nazwa</th><th>MIN [min]</th><th>MAX [min]</th></tr>
+    {% for a in activities %}
+    <tr><td>{{ a.id }}</td><td>{{ a.name }}</td><td class="num">{{ a.min_min }}</td><td class="num">{{ a.max_min }}</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}

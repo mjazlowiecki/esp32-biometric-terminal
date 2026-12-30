@@ -10,7 +10,7 @@ import random
 import struct
 import sys
 import zlib
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # katalog server/ -> import db
 import db
@@ -70,6 +70,7 @@ def scenario(demo, today):
 
     workdays = [d for d in days if d.weekday() < 5]
     # Ponowne uzycie numeru palca: na terminalu A palec 2 przejmuje Dawid (ENROLL przed praca)
+    demo.add(DEV_A, 2, 0, DELETE, datetime.combine(workdays[-2], time(7, 45)))   # Bartosz odchodzi (RODO)
     demo.add(DEV_A, 2, 0, ENROLL, datetime.combine(workdays[-2], time(7, 50)), enroll_person=4)
     # Porzucona sesja: Celina zaczyna Spotkanie i bez STOP zaczyna Prace
     t = datetime.combine(workdays[-3], time(17, 0))
@@ -100,6 +101,9 @@ def main(path):
     demo = Demo()
     scenario(demo, date.today())
     n = demo.write(conn)
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")   # ten sam format co terminal_server.py
+    conn.executemany("INSERT INTO terminals VALUES (?, ?, ?)", [(DEV_A, "online", now), (DEV_B, "offline", now)])
+    conn.commit()
     conn.close()
     print(f"Zapisano {n} zdarzen demonstracyjnych do {path}")
 

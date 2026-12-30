@@ -1,11 +1,6 @@
-<!doctype html>
-<html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <title>Terminal IoT - logowanie</title>
-  <style>.err { color: #b00; font-weight: bold; }</style>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}logowanie{% endblock %}
+{% block content %}
   <h1>Panel terminali IoT - logowanie</h1>
   {% if not configured %}
   <p class="err">Logowanie nieskonfigurowane (brak ADMIN_PASSWORD_HASH) - panel jest zablokowany.</p>
@@ -19,3 +14,4 @@
   {% endif %}
 </body>
 </html>
+{% endblock %}

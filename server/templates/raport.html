@@ -1,17 +1,7 @@
-<!doctype html>
-<html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <title>Terminal IoT - raport</title>
-  <style>
-    table { border-collapse: collapse; margin-bottom: 1.5em; }
-    th, td { border: 1px solid #999; padding: 2px 8px; }
-    td.num { text-align: right; }
-    .err { color: #b00; }
-  </style>
-</head>
-<body>
-  <p><a href="/">Przeglad</a> | <b>Raport</b> | <a href="/osoby">Osoby</a> | <form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Wyloguj</button></form></p>  <h1>Raport czasu aktywnosci</h1>
+{% extends "base.html" %}
+{% block title %}raport{% endblock %}
+{% block content %}
+  <h1>Raport czasu aktywnosci</h1>
   {% if error %}<p class="err">{{ error }}</p>{% endif %}
 
   <form method="get">
@@ -45,3 +35,4 @@
   </table>
 </body>
 </html>
+{% endblock %}

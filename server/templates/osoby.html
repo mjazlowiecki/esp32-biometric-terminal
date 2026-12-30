@@ -1,18 +1,7 @@
-<!doctype html>
-<html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <title>Terminal IoT - osoby</title>
-  <style>
-    table { border-collapse: collapse; margin-bottom: 1.5em; }
-    th, td { border: 1px solid #999; padding: 2px 8px; }
-    .message { color: #060; font-weight: bold; }
-    .err { color: #b00; font-weight: bold; }
-  </style>
-</head>
-<body>
-  <p><a href="/">Przeglad</a> | <b>Raport</b> | <a href="/osoby">Osoby</a> | <form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Wyloguj</button></form></p>  <h1>Osoby i przypisania palcow</h1>
-      {% for kind, m in get_flashed_messages(with_categories=true) %}<p class="{{ kind }}">{{ m }}</p>{% endfor %}
+{% extends "base.html" %}
+{% block title %}osoby{% endblock %}
+{% block content %}
+  <h1>Osoby i przypisania palcow</h1>
 
   <h2>Rejestracje czekajace na przypisanie</h2>
   <table>
@@ -65,3 +54,4 @@
   </table>
 </body>
 </html>
+{% endblock %}

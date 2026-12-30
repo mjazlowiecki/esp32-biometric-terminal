@@ -260,6 +260,7 @@ def csrf_token():
 
 
 app.jinja_env.globals["csrf_token"] = csrf_token
+app.jinja_env.globals["MENU"] = [("index", "Przeglad"), ("raport", "Raport"), ("osoby", "Osoby")]
 
 @app.post("/wyloguj")
 def logout():

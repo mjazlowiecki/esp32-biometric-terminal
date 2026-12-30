@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Terminal IoT - {% block title %}{% endblock %}</title>
+  {% block head %}{% endblock %}
+  <style>
+    table { border-collapse: collapse; margin-bottom: 1.5em; }
+    th, td { border: 1px solid #999; padding: 2px 8px; }
+    td.num { text-align: right; }
+    nav { margin-bottom: 1em; }
+    .message { color: #060; font-weight: bold; }
+    .err { color: #b00; font-weight: bold; }
+  </style>
+</head>
+<body>
+  {% if session.admin %}
+  <nav>
+    {% for endpoint, label in MENU %}
+    {% if request.endpoint == endpoint %}<b>{{ label }}</b>{% else %}<a href="{{ url_for(endpoint) }}">{{ label }}</a>{% endif %} |
+    {% endfor %}
+    <form method="post" action="{{ url_for('logout') }}" style="display:inline">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Wyloguj</button>
+    </form>
+  </nav>
+  {% endif %}
+  {% for kind, m in get_flashed_messages(with_categories=true) %}<p class="{{ kind }}">{{ m }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</body>
+</html>

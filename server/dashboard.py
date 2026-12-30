@@ -179,6 +179,38 @@ def aktywnosci():
     activities = get_db().execute("SELECT id, name, min_min, max_min FROM activities ORDER BY id").fetchall()
     return render_template("aktywnosci.html", activities=activities)
 
+@app.post("/aktywnosci/zmien")
+def aktywnosc_zmien():
+    try:
+        act_id, min_min, max_min = (int(request.form[k]) for k in ("id", "min_min", "max_min"))
+        name = request.form["name"].strip()
+    except (KeyError, ValueError):
+        flash("Niepoprawne dane formularza – nic nie zmieniono.", "err")
+        return redirect(url_for("aktywnosci"))
+    if not 1 <= len(name) <= 50:
+        error = "Nazwa musi mieć 1–50 znaków."
+    elif not (0 <= min_min <= 1440 and 0 <= max_min <= 1440):
+        error = "Limity muszą być w zakresie 0–1440 min (0 = bez limitu)."
+    elif min_min and max_min and min_min > max_min:
+        error = "MIN nie może być większy niż MAX – każda sesja byłaby naruszeniem."
+    else:
+        error = None
+    conn = get_db()
+    if error is None and conn.execute("SELECT 1 FROM activities WHERE name = ? AND id != ?",
+                                      (name, act_id)).fetchone():
+        error = f"Aktywność o nazwie {name} już istnieje."
+    if error:
+        flash(error + " Nic nie zmieniono.", "err")
+        return redirect(url_for("aktywnosci"))
+    cur = conn.execute("UPDATE activities SET name = ?, min_min = ?, max_min = ? WHERE id = ?",
+                       (name, min_min, max_min, act_id))
+    conn.commit()
+    if cur.rowcount == 0:
+        flash("Nie ma takiej aktywności – nic nie zmieniono.", "err")
+    else:
+        flash(f"Zapisano aktywność {act_id}: {name}, MIN {min_min}, MAX {max_min}.")
+    return redirect(url_for("aktywnosci"))
+
 @app.post("/osoby/dodaj")
 def osoba_dodaj():
     name = request.form.get("name", "").strip()

@@ -5,9 +5,21 @@
   <p>Zmiana nazwy lub limitów dotyczy tylko raportów w panelu, także wstecz. Terminal ma własną listę aktywności
      (w oprogramowaniu urządzenia) i nadal wyświetla dotychczasowe nazwy. Limit 0 = bez limitu.</p>
   <table>
-    <tr><th>ID</th><th>Nazwa</th><th>MIN [min]</th><th>MAX [min]</th></tr>
+ <tr><th>ID</th><th>Nazwa</th><th>MIN [min]</th><th>MAX [min]</th><th></th></tr>
     {% for a in activities %}
-    <tr><td>{{ a.id }}</td><td>{{ a.name }}</td><td class="num">{{ a.min_min }}</td><td class="num">{{ a.max_min }}</td></tr>
-    {% endfor %}
+    <tr>
+      <td>{{ a.id }}</td>
+      <td><input form="akt{{ a.id }}" name="name" value="{{ a.name }}" maxlength="50" required></td>
+      <td><input form="akt{{ a.id }}" name="min_min" value="{{ a.min_min }}" type="number" min="0" max="1440" required></td>
+      <td><input form="akt{{ a.id }}" name="max_min" value="{{ a.max_min }}" type="number" min="0" max="1440" required></td>
+      <td>
+        <form id="akt{{ a.id }}" method="post" action="{{ url_for('aktywnosc_zmien') }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="id" value="{{ a.id }}">
+          <button>Zapisz</button>
+        </form>
+      </td>
+    </tr>
+{% endfor %}
   </table>
 {% endblock %}

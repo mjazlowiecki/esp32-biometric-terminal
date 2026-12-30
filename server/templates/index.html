@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}przeglad{% endblock %}
+{% block title %}przegląd{% endblock %}
 {% block head %}<meta http-equiv="refresh" content="5">{% endblock %}
 {% block content %}
-  <h1>Przeglad</h1>
+  <h1>Przegląd</h1>
 
   <h2>Terminale</h2>
   <table>
@@ -12,7 +12,7 @@
       <td>{{ t.device }}</td>
       <td>{{ t.status }}</td>
       <td>{{ t.changed_at | czas_iso }}</td>
-      <td>{{ "#" ~ t.last_seq if t.last_seq else "-" }}</td>
+      <td>{{ "#" ~ t.last_seq if t.last_seq else "–" }}</td>
     </tr>
     {% else %}
     <tr><td colspan="4">brak danych o terminalach</td></tr>
@@ -21,18 +21,16 @@
 
   <h2>Ostatnie zdarzenia</h2>
   <table>
-    <tr><th>Terminal</th><th>#</th><th>Czas</th><th>ID palca</th><th>Aktywnosc</th><th>Akcja</th></tr>
+    <tr><th>Terminal</th><th>#</th><th>Czas</th><th>ID palca</th><th>Aktywność</th><th>Akcja</th></tr>
     {% for e in events %}
     <tr>
       <td>{{ e.device }}</td>
       <td>{{ e.seq }}</td>
       <td>{{ e.ts | czas }}{% if e.flags % 2 == 0 %} (czas niepewny){% endif %}</td>
       <td>{{ e.user }}</td>
-      <td>{% if e.action in (3, 4) %}-{% else %}{{ e.act_name or "nieznana (%d)" % e.act }}{% endif %}</td>
+      <td>{% if e.action in (3, 4) %}–{% else %}{{ e.act_name or "nieznana (%d)" % e.act }}{% endif %}</td>
       <td>{{ actions.get(e.action, e.action) }}</td>
     </tr>
     {% endfor %}
   </table>
-</body>
-</html>
 {% endblock %}

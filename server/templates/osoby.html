@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% block title %}osoby{% endblock %}
 {% block content %}
-  <h1>Osoby i przypisania palcow</h1>
+  <h1>Osoby i przypisania palców</h1>
 
-  <h2>Rejestracje czekajace na przypisanie</h2>
+  <h2>Rejestracje czekające na przypisanie</h2>
   <table>
-    <tr><th>Terminal</th><th>ID palca</th><th>Zarejestrowano</th><th>Zdarzenie</th><th>Wzorzec</th><th>Przypisz osobe</th></tr>
+    <tr><th>Terminal</th><th>ID palca</th><th>Zarejestrowano</th><th>Zdarzenie</th><th>Wzorzec</th><th>Przypisz osobę</th></tr>
     {% for e in pending %}
     <tr>
       <td>{{ e.device }}</td><td>{{ e.user }}</td><td>{{ e.ts | czas }}</td><td>#{{ e.seq }}</td>
-      <td>{% if e.deleted_seq is not none %}usuniety (#{{ e.deleted_seq }}){% else %}w czytniku{% endif %}</td>
+      <td>{% if e.deleted_seq is not none %}usunięty (#{{ e.deleted_seq }}){% else %}w czytniku{% endif %}</td>
       <td>
         <form method="post" action="{{ url_for('rejestracja_przypisz') }}">
           <input type="hidden" name="csrf" value="{{ csrf_token() }}">
@@ -17,7 +17,7 @@
           <input type="hidden" name="finger" value="{{ e.user }}">
           <input type="hidden" name="seq" value="{{ e.seq }}">
           <select name="person_id" required>
-            <option value="">-- wybierz --</option>
+            <option value="">– wybierz –</option>
             {% for o in persons %}<option value="{{ o.id }}">{{ o.name }}</option>{% endfor %}
           </select>
           <button>Przypisz</button>
@@ -32,26 +32,24 @@
   <h2>Osoby</h2>
     <form method="post" action="{{ url_for('osoba_dodaj') }}">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <input name="name" maxlength="100" required placeholder="Imie i nazwisko">
-    <button>Dodaj osobe</button>
+    <input name="name" maxlength="100" required placeholder="Imię i nazwisko">
+    <button>Dodaj osobę</button>
   </form>
   <table>
-    <tr><th>Osoba</th><th>Terminal</th><th>ID palca</th><th>Obowiazuje</th><th>Do</th></tr>
+    <tr><th>Osoba</th><th>Terminal</th><th>ID palca</th><th>Obowiązuje</th><th>Do</th></tr>
         {% for p in people %}
     <tr>
       <td>{{ p.name }}</td>
       {% if p.device is none %}
-      <td colspan="4">brak przypisanych palcow</td>
+      <td colspan="4">brak przypisanych palców</td>
       {% else %}
       <td>{{ p.device }}</td><td>{{ p.finger_id }}</td>
-      <td>{% if p.from_seq == 0 %}od poczatku{% else %}od zdarzenia #{{ p.from_seq }}{% endif %}</td>
+      <td>{% if p.from_seq == 0 %}od początku{% else %}od zdarzenia #{{ p.from_seq }}{% endif %}</td>
       <td>{% if p.end_seq %}{{ p.end_kind }}: {{ p.end_ts | czas }} (#{{ p.end_seq }}){% else %}nadal{% endif %}</td>
       {% endif %}
     </tr>
     {% else %}
-    <tr><td colspan="5">brak osob</td></tr>
+    <tr><td colspan="5">brak osób</td></tr>
     {% endfor %}
   </table>
-</body>
-</html>
 {% endblock %}

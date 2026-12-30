@@ -1,38 +1,36 @@
 {% extends "base.html" %}
 {% block title %}raport{% endblock %}
 {% block content %}
-  <h1>Raport czasu aktywnosci</h1>
+  <h1>Raport czasu aktywności</h1>
   {% if error %}<p class="err">{{ error }}</p>{% endif %}
 
   <form method="get">
     od <input type="date" name="od" value="{{ od.isoformat() }}">
     do <input type="date" name="do" value="{{ do.isoformat() }}">
-    <button>Pokaz</button>
+    <button>Pokaż</button>
   </form>
-  <p>Sesje zamkniete rozpoczete od {{ od }} do {{ do }} wlacznie. Sesje porzucone i trwajace nie sa liczone.</p>
+  <p>Sesje zamknięte rozpoczęte od {{ od }} do {{ do }} włącznie. Sesje porzucone i trwające nie są liczone.</p>
 
   <table>
-    <tr><th>Osoba</th><th>Aktywnosc</th><th>Czas [h:mm]</th></tr>
+    <tr><th>Osoba</th><th>Aktywność</th><th>Czas [h:mm]</th></tr>
     {% for r in rows %}
     <tr><td>{{ r.who }}</td><td>{{ r.act }}</td><td class="num">{{ r.seconds | hm }}</td></tr>
     {% else %}
-    <tr><td colspan="3">brak zamknietych sesji w tym okresie</td></tr>
+    <tr><td colspan="3">brak zamkniętych sesji w tym okresie</td></tr>
     {% endfor %}
   </table>
-    <h2>Do wyjasnienia</h2>
-  <p>Sesje z uwagami i zdarzenia bez pary, rozpoczete w tym samym okresie. Czas "-" = niewliczony do sum.</p>
+    <h2>Do wyjaśnienia</h2>
+  <p>Sesje z uwagami i zdarzenia bez pary, rozpoczęte w tym samym okresie. Czas „–” = niewliczony do sum.</p>
   <table>
-    <tr><th>Poczatek</th><th>Osoba</th><th>Aktywnosc</th><th>Czas [h:mm]</th><th>Uwagi</th></tr>
+    <tr><th>Początek</th><th>Osoba</th><th>Aktywność</th><th>Czas [h:mm]</th><th>Uwagi</th></tr>
     {% for r in issues %}
     <tr>
       <td>{{ r.ts | czas }}</td><td>{{ r.who }}</td><td>{{ r.act }}</td>
-      <td class="num">{% if r.seconds is not none %}{{ r.seconds | hm }}{% else %}-{% endif %}</td>
+      <td class="num">{% if r.seconds is not none %}{{ r.seconds | hm }}{% else %}–{% endif %}</td>
       <td>{{ r.notes | join("; ") }}</td>
     </tr>
     {% else %}
     <tr><td colspan="5">brak</td></tr>
     {% endfor %}
   </table>
-</body>
-</html>
 {% endblock %}

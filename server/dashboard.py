@@ -34,16 +34,16 @@ def close_db(exc):
         conn.close()
 
 ACTIONS = {1: "START", 2: "STOP", 3: "ENROLL", 4: "DELETE"}
-NOTES = {  # kody z sessions.py -> opis 
+NOTES = {  # kody z sessions.py -> opis dla czlowieka
     "przerwana_startem": "porzucona: nowy START bez STOP (czas nieliczony)",
     "przerwana_enroll": "porzucona: ENROLL w trakcie (czas nieliczony)",
-    "przerwana_delete": "porzucona: usuniecie wzorca palca w trakcie (czas nieliczony)",
+    "przerwana_delete": "porzucona: usunięcie wzorca palca w trakcie (czas nieliczony)",
     "stop_bez_start": "STOP bez START (brak sesji)",
-    "inna_aktywnosc": "STOP z inna aktywnoscia niz START",
-    "ujemny_czas": "STOP wczesniej niz START (czas nieliczony)",
+    "inna_aktywnosc": "STOP z inną aktywnością niż START",
+    "ujemny_czas": "STOP wcześniej niż START (czas nieliczony)",
     "czas_niepewny": "niepewny czas (zegar terminala niezsynchronizowany)",
-    "za_krotka": "krotsza niz minimum aktywnosci",
-    "za_dluga": "dluzsza niz maksimum aktywnosci",
+    "za_krotka": "krótsza niż minimum aktywności",
+    "za_dluga": "dłuższa niż maksimum aktywności",
 }
 
 
@@ -77,7 +77,7 @@ def parse_period(args):
         od = date.fromisoformat(args["od"]) if args.get("od") else default[0]
         do = date.fromisoformat(args["do"]) if args.get("do") else default[1]
     except ValueError:
-        return default[0], default[1], "Niepoprawna data - pokazano ostatnie 7 dni."
+        return default[0], default[1], "Niepoprawna data – pokazano ostatnie 7 dni."
     if od > do:
         od, do = do, od                     # zamienione daty: uprzejmie poprawiamy
     return od, do, None
@@ -169,7 +169,7 @@ def osoby():
         end = ends.get((p["device"], p["finger_id"], p["from_seq"]))
         if end:
             row["end_seq"], row["end_ts"] = end[0], ts_of[(p["device"], end[0])]
-            row["end_kind"] = "usuniecie wzorca" if end[1] == DELETE else "ponowna rejestracja numeru"
+            row["end_kind"] = "usunięcie wzorca" if end[1] == DELETE else "ponowna rejestracja numeru"
         rows.append(row)
     persons = conn.execute("SELECT id, name FROM persons ORDER BY name").fetchall()
     return render_template("osoby.html", people=rows, pending=pending, persons=persons)
@@ -178,7 +178,7 @@ def osoby():
 def osoba_dodaj():
     name = request.form.get("name", "").strip()
     if not 1 <= len(name) <= 100:
-        flash("Podaj imie i nazwisko (1-100 znakow).", "err")
+        flash("Podaj imię i nazwisko (1–100 znaków).", "err")
         return redirect(url_for("osoby"))
     conn = get_db()
     try:
@@ -186,9 +186,9 @@ def osoba_dodaj():
         conn.commit()
     except sqlite3.IntegrityError:
         conn.rollback()
-        flash(f"Osoba {name} juz istnieje - nic nie dodano.", "err")
+        flash(f"Osoba {name} już istnieje – nic nie dodano.", "err")
     else:
-        flash(f"Dodano osobe: {name}")
+        flash(f"Dodano osobę: {name}")
     return redirect(url_for("osoby"))
 
 @app.post("/osoby/przypisz")
@@ -197,7 +197,7 @@ def rejestracja_przypisz():
         device = request.form["device"]
         finger, seq, person_id = (int(request.form[k]) for k in ("finger", "seq", "person_id"))
     except (KeyError, ValueError):
-        flash("Niepoprawne dane formularza - nic nie przypisano.", "err")
+        flash("Niepoprawne dane formularza – nic nie przypisano.", "err")
         return redirect(url_for("osoby"))
 
     conn = get_db()
@@ -206,13 +206,13 @@ def rejestracja_przypisz():
     fingers = conn.execute("SELECT device, finger_id, from_seq FROM fingers").fetchall()
     waiting = {(e["device"], e["user"], e["seq"]) for e in pending_enrollments(events, fingers)}
     if person is None or (device, finger, seq) not in waiting:
-        flash("Ta rejestracja juz nie czeka albo osoba nie istnieje - nic nie przypisano.", "err")
+        flash("Ta rejestracja już nie czeka albo osoba nie istnieje – nic nie przypisano.", "err")
         return redirect(url_for("osoby"))
 
     conn.execute("INSERT INTO fingers (device, finger_id, from_seq, person_id) VALUES (?, ?, ?, ?)",
                  (device, finger, seq, person_id))
     conn.commit()
-    flash(f"Przypisano: {device} / ID {finger} (od #{seq}) -> {person['name']}")
+    flash(f"Przypisano: {device} / ID {finger} (od #{seq}) → {person['name']}")
     return redirect(url_for("osoby"))
 
 def safe_next(target):
@@ -231,7 +231,7 @@ def login():
             session["admin"] = True
             session.permanent = True         # wygasa po PERMANENT_SESSION_LIFETIME
             return redirect(safe_next(request.args.get("next")))
-        error = "Niepoprawne haslo."
+        error = "Niepoprawne hasło."
         app.logger.warning("Nieudane logowanie z %s", request.remote_addr)
     return render_template("logowanie.html", error=error, configured=bool(ADMIN_PASSWORD_HASH))
 
@@ -260,7 +260,7 @@ def csrf_token():
 
 
 app.jinja_env.globals["csrf_token"] = csrf_token
-app.jinja_env.globals["MENU"] = [("index", "Przeglad"), ("raport", "Raport"), ("osoby", "Osoby")]
+app.jinja_env.globals["MENU"] = [("index", "Przegląd"), ("raport", "Raport"), ("osoby", "Osoby")]
 
 @app.post("/wyloguj")
 def logout():

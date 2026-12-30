@@ -1,4 +1,4 @@
-#!/usr/bin.env python3
+#!/usr/bin/env python3
 """Podglad dziennika zdarzen terminala (events.bin z karty SD)."""
 
 import struct
@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 # Uklad musi odpowiadac event_record_t w event_store.h
 RECORD = struct.Struct("<IIHHBB2sI")  # 20 B, little endian
 CRC_LEN = 16                          # offsetof(event_record_t, crc)
-ACTIONS = {1: "START", 2: "STOP", 3: "ENROLL"}
+ACTIONS = {1: "START", 2: "STOP", 3: "ENROLL", 4: "DELETE"}
 FLAG_TIME_SYNCED = 0x01
 
 def main(path):
@@ -29,8 +29,9 @@ def main(path):
         when = datetime.fromtimestamp(ts, timezone.utc).astimezone()
         synced = "tak" if flags & FLAG_TIME_SYNCED else "NIE"
 
+        name = ACTIONS.get(action, f"? ({action})")
         print(f"{seq:>6}  {when:%Y-%m-%d %H:%M:%S}  {user:>4}  {act:>4}  "
-              f"{ACTIONS.get(action, '?'):5}  {synced:5}  {'OK' if crc_ok else 'ZLY!'}")
+           f"{name:6}  {synced:5}  {'OK' if crc_ok else 'ZLY!'}")
 
 
 if __name__ == "__main__":

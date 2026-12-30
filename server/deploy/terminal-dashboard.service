@@ -1,5 +1,5 @@
 [Unit]
-Description=Panel administracyjny terminali IoT (Flask + waitress, tylko odczyt bazy)
+Description=Panel administracyjny terminali IoT (Flask + waitress)
 After=network.target
 
 [Service]

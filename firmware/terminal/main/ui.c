@@ -602,7 +602,7 @@ static void enroll_run(void)
             ui_message("Przekroczono czas", "Sprobuj ponownie");
             break;
         case ESP_ERR_INVALID_STATE:
-            ui_message("Rozne palce!", "Sproboj ponownie");
+            ui_message("Rozne palce!", "Sprobuj ponownie");
             break;
         case ESP_ERR_NOT_FOUND:
             ui_message("Baza pelna", "");

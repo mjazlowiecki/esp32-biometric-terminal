@@ -286,10 +286,10 @@ void board_test_run(void)
     ESP_ERROR_CHECK(indicators_init());
 
     // test_indicators(); // raz na starcie - szybki przeglad diod i buzzera
-    // test_fp_loopback();
-    // test_i2c_rtc();
-    // test_oled();
-    // test_sdcard();
+    //  test_fp_loopback();
+    test_i2c_rtc();
+    test_oled();
+    test_sdcard();
     test_fingerprint();
-    // test_encoder(); // interaktywny, nie wraca - zawsze ostatni
+    test_encoder(); // interaktywny, nie wraca - zawsze ostatni
 }
